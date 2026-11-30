@@ -262,15 +262,21 @@ void executarTelaFinal(u32 pontos) {
     bool pularCreditos = FALSE;
 
     for (u8 tela = 0; tela < 7 && !pularCreditos; tela++) {
-        VDP_clearTextArea(14, 15, 26, 13);
+        // Limpa apenas as linhas 16 a 26 da área de texto (colunas 15 a 39)
+        VDP_clearTextArea(15, 16, 25, 11);
 
         if (sprCuriosidade != NULL) {
             SPR_releaseSprite(sprCuriosidade);
             sprCuriosidade = NULL;
         }
 
+        // Garante que a cor dourada da fonte (índice 31) continue ativa em todas as telas
+        VDP_setTextPalette(PAL1);
+        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFAA00));
+
         switch (tela) {
-            case 0: // Curiosidade 1: Aranha (8px mais à esquerda: x = 90)
+            case 0: // Curiosidade 1: Aranha
+                PAL_setPalette(PAL2, spr_aranha.palette->data, CPU);
                 sprCuriosidade = SPR_addSprite(&spr_aranha, 90, 168, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 19);
                 VDP_drawText("Visio faltou no 2JOIN",   17, 21);
@@ -279,7 +285,7 @@ void executarTelaFinal(u32 pontos) {
                 VDP_drawText("aranha!",                 17, 24);
                 break;
 
-            case 1: // Curiosidade 2: Disjuntor (8px mais à esquerda: x = 82)
+            case 1: // Curiosidade 2: Disjuntor
                 sprCuriosidade = SPR_addSprite(&spr_disjuntor, 82, 168, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 19);
                 VDP_drawText("Algumas gambiarras",      17, 21);
@@ -287,7 +293,7 @@ void executarTelaFinal(u32 pontos) {
                 VDP_drawText("eletrica varias vezes!",  17, 23);
                 break;
 
-            case 2: // Curiosidade 3: N64 (carrega a paleta própria do N64 na PAL2)
+            case 2: // Curiosidade 3: N64
                 PAL_setPalette(PAL2, spr_n64.palette->data, CPU);
                 sprCuriosidade = SPR_addSprite(&spr_n64, 94, 170, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 19);
@@ -295,13 +301,33 @@ void executarTelaFinal(u32 pontos) {
                 VDP_drawText("(mas so o VISIO GOSTA)!", 17, 22);
                 break;
 
-            case 3: // Curiosidade 4: Narebinha (Gotty) (8px mais à esquerda: x = 90)
+            case 3: // Curiosidade 4: Narebinha (Gotty)
                 sprCuriosidade = SPR_addSprite(&spr_idle, 90, 162, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 19);
                 VDP_drawText("O Narebinha foi",         17, 21);
                 VDP_drawText("inspirado no cara que",   17, 22);
                 VDP_drawText("apertou o START pela",    17, 23);
                 VDP_drawText("primeira vez!",           17, 24);
+                break;
+
+            case 4: // Créditos
+                VDP_drawText("CREDITOS:",               23, 18);
+                VDP_drawText("Programacao:",            21, 20);
+                VDP_drawText("Henrique Beira",          20, 21);
+                VDP_drawText("Arte:",                   24, 23);
+                VDP_drawText("Thiago Gualtieri",        19, 24);
+                break;
+
+            case 5: // Playtesters
+                VDP_drawText("PLAYTESTERS:",            21, 19);
+                VDP_drawText("Joci, Stakowian",         20, 21);
+                VDP_drawText("e Seba.",                 24, 22);
+                break;
+
+            case 6: // Obrigado
+                VDP_drawText("OBRIGADO POR FAZER",      18, 20);
+                VDP_drawText("PARTE DA NOSSA",          20, 21);
+                VDP_drawText("HISTORIA!",               23, 22);
                 break;
         }
 
