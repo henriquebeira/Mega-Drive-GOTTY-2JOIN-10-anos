@@ -238,8 +238,8 @@ void executarTelaFinal(u32 pontos) {
 }
 
 void executarTelaTutorial(void) {
-    VDP_clearPlane(BG_A, TRUE);
-    VDP_clearPlane(BG_B, TRUE);
+    VDP_clearPlane(BG_A, FALSE);
+    VDP_clearPlane(BG_B, FALSE);
 
     PAL_setPalette(PAL0, img_final.palette->data, CPU);
     VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
@@ -247,28 +247,20 @@ void executarTelaTutorial(void) {
     VDP_setTextPalette(PAL0);
     PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFCC00));
 
-    // Texto resumido abaixo de "GAME OF THE TEN YEARS!" (linhas 16..24, colunas 17..38)
-    VDP_drawText("Pneu: 1 tiro = 1 pt",   18, 16);
-    VDP_drawText("N64: 1 tiro = 1 pt",    18, 18);
-    VDP_drawText("Aranha: 2 tiros = 2pts",17, 20);
-    VDP_drawText("Disjuntor: 3t = 3 pts", 17, 22);
-    VDP_drawText("2X: dobra os pontos",  18, 24);
+    // Todas as linhas alinhadas na coluna 17 (22 caracteres cada, alinhadas com o banner)
+    VDP_drawText("Pneu:      1t =  1 pt ", 17, 16);
+    VDP_drawText("N64:       1t =  1 pt ", 17, 18);
+    VDP_drawText("Aranha:    2t =  2 pts", 17, 20);
+    VDP_drawText("Disjuntor: 3t =  3 pts", 17, 22);
+    VDP_drawText("2X:   dobra os pontos ", 17, 24);
 
-    // Aguarda soltar START antes de aceitar A, B ou C
+    // Aguarda soltar START sem reiniciar a música
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
-        if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
-        }
         SYS_doVBlankProcess();
     }
 
     u16 blinkTimer = 0;
     while (TRUE) {
-        // Mantém a música da tela título tocando continuamente
-        if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
-        }
-
         u16 joy = JOY_readJoypad(JOY_1);
         if (joy & (BUTTON_A | BUTTON_B | BUTTON_C)) {
             break;
@@ -284,8 +276,7 @@ void executarTelaTutorial(void) {
         SYS_doVBlankProcess();
     }
 
-    // Para a música do menu apenas ao iniciar o jogo
-    // XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
+    XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
     VDP_clearPlane(BG_A, TRUE);
     VDP_clearPlane(BG_B, TRUE);
 }
