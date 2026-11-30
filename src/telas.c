@@ -261,15 +261,15 @@ void executarTelaTutorial(void) {
     u16 blinkTimer = 0;
     while (TRUE) {
         u16 joy = JOY_readJoypad(JOY_1);
-        if (joy & (BUTTON_A | BUTTON_B | BUTTON_C)) {
+        if (joy & BUTTON_START) {
             break;
         }
 
         blinkTimer++;
         if ((blinkTimer % 40) < 25) {
-            VDP_drawText("APERTE A, B OU C", 20, 26);
+            VDP_drawText("APERTE START PARA JOGAR!", 16, 23);
         } else {
-            VDP_clearText(20, 26, 16);
+            VDP_clearText(16, 23, 24);
         }
 
         SYS_doVBlankProcess();
