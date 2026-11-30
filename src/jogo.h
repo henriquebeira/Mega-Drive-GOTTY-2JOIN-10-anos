@@ -7,7 +7,6 @@
 #define MAX_TIROS 4
 #define MAX_TIROS_INIMIGO 12
 #define SFX_TIRO_ID 64
-#define BGM_TITULO_ID 7
 #define BGM_MENU_ID 65
 #define BGM_JOGO_ID 66
 #define SFX_TOASTY_ID 67
