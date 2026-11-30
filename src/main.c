@@ -15,6 +15,7 @@ int main(bool hard)
     while(TRUE)
     {
         executarTelaInicial();
+        executarTelaTutorial();
         SPR_reset();
         inicializarFonteHUD();
 
