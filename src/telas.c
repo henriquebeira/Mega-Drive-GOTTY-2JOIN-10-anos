@@ -416,15 +416,19 @@ static const u32 tileCheio[8] = {
 };
 
 void inicializarTilesBarraCombo(void) {
-    VDP_loadTileData(tileMoldura, TILE_USER_INDEX,     1, CPU);
-    VDP_loadTileData(tileVazio,   TILE_USER_INDEX + 1, 1, CPU);
-    VDP_loadTileData(tileCheio,   TILE_USER_INDEX + 2, 1, CPU);
+    u16 tileBarraBase = TILE_SYSTEM_INDEX - 20;
+
+    VDP_loadTileData(tileMoldura, tileBarraBase,     1, CPU);
+    VDP_loadTileData(tileVazio,   tileBarraBase + 1, 1, CPU);
+    VDP_loadTileData(tileCheio,   tileBarraBase + 2, 1, CPU);
 
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0x111122));
     PAL_setColor(14, RGB24_TO_VDPCOLOR(0x222233));
 }
 
 void atualizarBarraCombo(Player* p) {
+    u16 tileBarraBase = TILE_SYSTEM_INDEX - 20;
+
     PAL_setColor(1, RGB24_TO_VDPCOLOR(0x111122));
     PAL_setColor(14, RGB24_TO_VDPCOLOR(0x222233));
     PAL_setColor(9, RGB24_TO_VDPCOLOR(0xCC33FF));
@@ -438,12 +442,12 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 37, 8);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 37, 21);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, tileBarraBase), 37, 8);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, tileBarraBase), 37, 21);
 
     for (u8 i = 0; i < alturaTotal; i++) {
         u8 linhaY = 20 - i;
-        u16 tileIdx = (i < blocosCheios) ? (TILE_USER_INDEX + 2) : (TILE_USER_INDEX + 1);
+        u16 tileIdx = (i < blocosCheios) ? (tileBarraBase + 2) : (tileBarraBase + 1);
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, tileIdx), 37, linhaY);
     }
 
