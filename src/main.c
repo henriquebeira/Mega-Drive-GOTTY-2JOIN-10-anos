@@ -17,7 +17,7 @@ int main(bool hard)
         executarTelaInicial();
         executarTelaTutorial();
         SPR_reset();
-        inicializarFonteHUD();     
+        inicializarFonteHUD();
 
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
@@ -83,6 +83,7 @@ int main(bool hard)
             atualizarEstilhacos(estilhacos);
 
              atualizarSomDanoPSG();
+             PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
              SPR_update();
              SYS_doVBlankProcess();
         }
