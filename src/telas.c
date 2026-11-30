@@ -244,32 +244,31 @@ void executarTelaTutorial(void) {
     PAL_setPalette(PAL0, img_final.palette->data, CPU);
     VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
 
-    // Mesma cor dourada/amarela usada na tela de Score
     VDP_setTextPalette(PAL0);
     PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFCC00));
 
-    // Textos alinhados à direita do Gotty (colunas 17..39)
-    VDP_drawText("Pneu com 1 tiro",     18, 12);
-    VDP_drawText("ganha 1 ponto",       18, 13);
-
-    VDP_drawText("N64 com 1 tiro",      18, 15);
-    VDP_drawText("ganha 1 ponto",       18, 16);
-
-    VDP_drawText("Aranha com 2 tiros",  18, 18);
-    VDP_drawText("ganha 2 pontos",      18, 19);
-
-    VDP_drawText("Disjuntor com 3 tiros", 17, 21);
-    VDP_drawText("ganha 3 pontos",      18, 22);
-
-    VDP_drawText("2X multiplica pontos", 17, 24);
+    // Texto resumido abaixo de "GAME OF THE TEN YEARS!" (linhas 16..24, colunas 17..38)
+    VDP_drawText("Pneu: 1 tiro = 1 pt",   18, 16);
+    VDP_drawText("N64: 1 tiro = 1 pt",    18, 18);
+    VDP_drawText("Aranha: 2 tiros = 2pts",17, 20);
+    VDP_drawText("Disjuntor: 3t = 3 pts", 17, 22);
+    VDP_drawText("2X: dobra os pontos",  18, 24);
 
     // Aguarda soltar START antes de aceitar A, B ou C
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
+        if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+        }
         SYS_doVBlankProcess();
     }
 
     u16 blinkTimer = 0;
     while (TRUE) {
+        // Mantém a música da tela título tocando continuamente
+        if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+        }
+
         u16 joy = JOY_readJoypad(JOY_1);
         if (joy & (BUTTON_A | BUTTON_B | BUTTON_C)) {
             break;
@@ -277,14 +276,16 @@ void executarTelaTutorial(void) {
 
         blinkTimer++;
         if ((blinkTimer % 40) < 25) {
-            VDP_drawText("PRESS A, B OR C", 20, 26);
+            VDP_drawText("APERTE A, B OU C", 20, 26);
         } else {
-            VDP_clearText(20, 26, 15);
+            VDP_clearText(20, 26, 16);
         }
 
         SYS_doVBlankProcess();
     }
 
+    // Para a música do menu apenas ao iniciar o jogo
+    XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
     VDP_clearPlane(BG_A, TRUE);
     VDP_clearPlane(BG_B, TRUE);
 }
