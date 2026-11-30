@@ -19,13 +19,6 @@ int main(bool hard)
         SPR_reset();
         inicializarFonteHUD();
 
-        // Desenha o fundo da tela inicial no plano BG_B usando a PAL0 exclusiva
-        VDP_clearPlane(BG_B, TRUE);
-        PAL_setPalette(PAL0, img_titulo.palette->data, CPU);
-        VDP_setBackgroundColor(0);
-        VDP_drawImageEx(BG_B, &img_titulo, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-        SPR_initEx(280);
-
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
         Inimigo disjuntor[MAX_DISJUNTOR];
@@ -46,8 +39,9 @@ int main(bool hard)
         VDP_setHIntCounter(164);
         VDP_setHInterrupt(TRUE);
 
-        VDP_setTextPalette(PAL1);
-        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
+        PAL_setPalette(PAL0, spr_tiros.palette->data, DMA);
+        PAL_setColor(0, RGB24_TO_VDPCOLOR(0x002266));
+        PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
         atualizarContadorEdicao(edicao);
         atualizarPlacar(pontos);
