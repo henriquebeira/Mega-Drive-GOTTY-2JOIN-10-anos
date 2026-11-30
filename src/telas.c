@@ -104,7 +104,7 @@ void executarTelaInicial(void) {
     PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
     VDP_setTextPalette(PAL1);
     VDP_drawImageEx(BG_B, &img_titulo, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-    XGM_startPlayPCM(BGM_TITULO_ID, 1, SOUND_PCM_CH2);
+    XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
 
     u8 timerPisca = 0;
     bool mostraTexto = TRUE;
@@ -141,7 +141,7 @@ void executarTelaInicial(void) {
         } else if (modoMusica == 2) {
             atualizarMusicaSecretaSynth80();
         } else if (modoMusica == 0 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM_startPlayPCM(BGM_TITULO_ID, 1, SOUND_PCM_CH2);
+            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
         }  
 
         timerPisca++;
