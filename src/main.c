@@ -79,16 +79,17 @@ int main(bool hard)
                 }
             }
 
-            // Congela jogador, inimigos, tiros e estilhaços ao atingir 100 2JOIN
+            // Congela movimento, lógica e animações dos sprites ao atingir 100 2JOIN
             if (edicao < 100) {
                 atualizarPlayerETiros(&player, tiros, n64, aranha, disjuntor, &pneu, estilhacos, &pontos);
                 atualizarInimigosETiros(n64, aranha, disjuntor, &pneu, tirosInimigo, &player, edicao);
                 atualizarEstilhacos(estilhacos);
+
+                atualizarSomDanoPSG();
+                PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
+                SPR_update();
             }
 
-            atualizarSomDanoPSG();
-            PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
-            SPR_update();
             SYS_doVBlankProcess();
         }
 
