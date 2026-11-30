@@ -17,12 +17,7 @@ int main(bool hard)
         executarTelaInicial();
         executarTelaTutorial();
         SPR_reset();
-        inicializarFonteHUD();
-        VDP_clearPlane(BG_B, TRUE);
-        PAL_setPalette(PAL2, img_titulo.palette->data, CPU);
-        VDP_setBackgroundColor(0);
-        VDP_drawImageEx(BG_B, &img_titulo, TILE_ATTR_FULL(PAL2, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-        SPR_initEx(280);        
+        inicializarFonteHUD();     
 
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
@@ -44,7 +39,7 @@ int main(bool hard)
         VDP_setHInterrupt(TRUE);
 
         PAL_setPalette(PAL0, spr_tiros.palette->data, DMA);
-        PAL_setColor(0, RGB24_TO_VDPCOLOR(0x000000));
+        PAL_setColor(0, RGB24_TO_VDPCOLOR(0x002266));
         PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
         atualizarContadorEdicao(edicao);
