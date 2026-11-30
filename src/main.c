@@ -13,7 +13,7 @@ int main(bool hard)
     XGM_setPCM(SFX_EXPLOSAO_ID, sfx_explosao, sizeof(sfx_explosao));
 
     while(TRUE)
-    {
+    {    
         executarTelaInicial();
         executarTelaTutorial();
         SPR_reset();
@@ -59,9 +59,16 @@ int main(bool hard)
 
         while(TRUE)
         {
-        if (edicao > 2 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            break;
-        }
+            // Atalho de debug: segurar X + Y + Z + START avança direto para a tela de Score
+            u16 joyDebug = JOY_readJoypad(JOY_1);
+            if ((joyDebug & (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) ==
+                (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) {
+                XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
+                break;
+            }
+            if (edicao > 2 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+                break;
+            }
             timerEdicao++;
             if (timerEdicao >= 60) {
                 timerEdicao = 0;
