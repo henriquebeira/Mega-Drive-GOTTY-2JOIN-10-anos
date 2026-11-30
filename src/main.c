@@ -21,9 +21,10 @@ int main(bool hard)
 
         // Desenha o fundo da tela inicial no plano BG_B usando a PAL0 exclusiva
         VDP_clearPlane(BG_B, TRUE);
-        PAL_setPalette(PAL0, titulo_01.palette->data, CPU);
+        PAL_setPalette(PAL0, img_titulo.palette->data, CPU);
         VDP_setBackgroundColor(0);
-        VDP_drawImageEx(BG_B, &titulo_01, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+        VDP_drawImageEx(BG_B, &img_titulo, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+        SPR_initEx(280);
 
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
@@ -37,7 +38,6 @@ int main(bool hard)
         u16 edicao = 1;
         u16 timerEdicao = 0;
 
-        // PAL0 = Fundo | PAL1 = Gotty, Tiros e HUD | PAL2 = Aranha/N64 | PAL3 = Disjuntor
         PAL_setPalette(PAL1, spr_idle.palette->data, DMA);
         PAL_setPalette(PAL2, spr_aranha.palette->data, DMA);
         PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
@@ -50,7 +50,7 @@ int main(bool hard)
         PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
         atualizarContadorEdicao(edicao);
-        atualizarPlacar(pontos);  
+        atualizarPlacar(pontos);
 
         Player player;
         Tiro tiros[MAX_TIROS];
