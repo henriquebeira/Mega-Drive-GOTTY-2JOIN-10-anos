@@ -62,40 +62,40 @@ void inicializarFonteHUD(void) {
 }
 
 void atualizarContadorEdicao(u16 edicao) {
-    PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
+    PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
     if (edicao >= 100) {
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 1),  2, 1); // '1'
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 0),  3, 1); // '0'
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 0),  4, 1); // '0'
-        VDP_setTileMapXY(BG_A, 0, 5, 1); 
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 2),  6, 1); // '2'
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 10), 7, 1); // 'J'
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 11), 8, 1); // 'O'
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 12), 9, 1); // 'I'
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 13), 10, 1); // 'N'
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 1),  2, 1); // '1'
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 0),  3, 1); // '0'
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 0),  4, 1); // '0'
+        VDP_setTileMapXY(BG_A, 0, 5, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 2),  6, 1); // '2'
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 10), 7, 1); // 'J'
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 11), 8, 1); // 'O'
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 12), 9, 1); // 'I'
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 13), 10, 1); // 'N'
     } else {
         u8 dez = (edicao / 10) % 10;
         u8 uni = edicao % 10;
 
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + dez), 2, 1);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + uni), 3, 1);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 2),   5, 1);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 10),  6, 1);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 11),  7, 1);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 12),  8, 1);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + 13),  9, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + dez), 2, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + uni), 3, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 2),   5, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 10),  6, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 11),  7, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 12),  8, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 13),  9, 1);
     }
 }
 
 void atualizarPlacar(u32 pontos) {
-    PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
+    PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
     u32 temp = pontos;
     for (s8 i = 4; i >= 0; i--) {
         u8 digito = temp % 10;
         temp /= 10;
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, TRUE, FALSE, TRUE, tileHudBase + digito), 33 + i, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + digito), 33 + i, 1);
     }
 }
 
@@ -416,20 +416,25 @@ static const u32 tileCheio[8] = {
 };
 
 void inicializarTilesBarraCombo(void) {
-    // Carrega os 3 blocos na área segura de usuário da VRAM (TILE_USER_INDEX)
-    VDP_loadTileData(tileMoldura, TILE_USER_INDEX,     1, CPU);
-    VDP_loadTileData(tileVazio,   TILE_USER_INDEX + 1, 1, CPU);
-    VDP_loadTileData(tileCheio,   TILE_USER_INDEX + 2, 1, CPU);
+    u16 tileBarraBase = TILE_SYSTEM_INDEX - 20;
 
-    // Cor 1 da PAL0 = cinza escuro (vazio) | Cor 9 da PAL0 = roxo/magenta vibrante (cheio)
-    PAL_setColor(1, RGB24_TO_VDPCOLOR(0x111122));
-    PAL_setColor(14, RGB24_TO_VDPCOLOR(0x222233));
+    // Carrega os 3 blocos logo abaixo do HUD sem colidir com o fundo (TILE_USER_INDEX)
+    VDP_loadTileData(tileMoldura, tileBarraBase,     1, CPU);
+    VDP_loadTileData(tileVazio,   tileBarraBase + 1, 1, CPU);
+    VDP_loadTileData(tileCheio,   tileBarraBase + 2, 1, CPU);
+
+    // PAL1: índice 17 (1) = cinza escuro | índice 30 (14) = fundo vazio | índice 25 (9) = roxo
+    PAL_setColor(17, RGB24_TO_VDPCOLOR(0x111122));
+    PAL_setColor(30, RGB24_TO_VDPCOLOR(0x222233));
+    PAL_setColor(25, RGB24_TO_VDPCOLOR(0xCC33FF));
 }
 
 void atualizarBarraCombo(Player* p) {
-    PAL_setColor(1, RGB24_TO_VDPCOLOR(0x111122));
-    PAL_setColor(14, RGB24_TO_VDPCOLOR(0x222233));
-    PAL_setColor(9, RGB24_TO_VDPCOLOR(0xCC33FF)); // Preenchimento roxo da barra
+    u16 tileBarraBase = TILE_SYSTEM_INDEX - 20;
+
+    PAL_setColor(17, RGB24_TO_VDPCOLOR(0x111122));
+    PAL_setColor(30, RGB24_TO_VDPCOLOR(0x222233));
+    PAL_setColor(25, RGB24_TO_VDPCOLOR(0xCC33FF)); // Preenchimento roxo da barra
 
     u8 alturaTotal = 12;
     u8 blocosCheios = 0;
@@ -441,14 +446,14 @@ void atualizarBarraCombo(Player* p) {
     }
 
     // Topo e base da moldura branca na coluna 37
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 37, 8);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 37, 21);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 37, 8);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 37, 21);
 
     // Preenche de baixo para cima (y = 20 até y = 9)
     for (u8 i = 0; i < alturaTotal; i++) {
         u8 linhaY = 20 - i;
-        u16 tileIdx = (i < blocosCheios) ? (TILE_USER_INDEX + 2) : (TILE_USER_INDEX + 1);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, tileIdx), 37, linhaY);
+        u16 tileIdx = (i < blocosCheios) ? (tileBarraBase + 2) : (tileBarraBase + 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileIdx), 37, linhaY);
     }
 
     // Atualiza o ícone 2X..8X acima da barra (x = 288, y = 44)
