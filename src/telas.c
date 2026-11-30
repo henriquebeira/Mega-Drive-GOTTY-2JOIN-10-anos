@@ -211,7 +211,7 @@ void executarTelaFinal(u32 pontos) {
     VDP_drawText("Hi-Score",   24, 21);
     VDP_drawText(txtHiScore, 25, 22);
 
-    // Pisca "PRESS START" 1 caractere à esquerda (coluna 22)
+    // Pisca "PRESS START" na coluna 22
     u8 timerPisca = 0;
     bool mostra = TRUE;
 
@@ -269,56 +269,56 @@ void executarTelaFinal(u32 pontos) {
 
         switch (tela) {
             case 0: // Curiosidade 1: Aranha
-                sprCuriosidade = SPR_addSprite(&spr_aranha, 108, 138, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
-                VDP_drawText("CURIOSIDADE:",            19, 16);
-                VDP_drawText("Visio faltou no 2JOIN",   19, 18);
-                VDP_drawText("com a desculpa de que",   19, 19);
-                VDP_drawText("foi picado por uma",      19, 20);
-                VDP_drawText("aranha!",                 19, 21);
+                sprCuriosidade = SPR_addSprite(&spr_aranha, 96, 146, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+                VDP_drawText("CURIOSIDADE:",            17, 17);
+                VDP_drawText("Visio faltou no 2JOIN",   17, 19);
+                VDP_drawText("com a desculpa de que",   17, 20);
+                VDP_drawText("foi picado por uma",      17, 21);
+                VDP_drawText("aranha!",                 17, 22);
                 break;
 
             case 1: // Curiosidade 2: Disjuntor
-                sprCuriosidade = SPR_addSprite(&spr_disjuntor, 100, 138, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
-                VDP_drawText("CURIOSIDADE:",            19, 16);
-                VDP_drawText("Algumas gambiarras",      19, 18);
-                VDP_drawText("podem derrubar a rede",   19, 19);
-                VDP_drawText("eletrica varias vezes!",  19, 20);
+                sprCuriosidade = SPR_addSprite(&spr_disjuntor, 88, 146, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
+                VDP_drawText("CURIOSIDADE:",            17, 17);
+                VDP_drawText("Algumas gambiarras",      17, 19);
+                VDP_drawText("podem derrubar a rede",   17, 20);
+                VDP_drawText("eletrica varias vezes!",  17, 21);
                 break;
 
             case 2: // Curiosidade 3: N64
-                sprCuriosidade = SPR_addSprite(&spr_n64, 112, 140, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
-                VDP_drawText("CURIOSIDADE:",            19, 16);
-                VDP_drawText("O controle nao presta",   19, 18);
-                VDP_drawText("(mas so o VISIO GOSTA)!", 19, 19);
+                sprCuriosidade = SPR_addSprite(&spr_n64, 100, 148, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+                VDP_drawText("CURIOSIDADE:",            17, 17);
+                VDP_drawText("O controle nao presta",   17, 19);
+                VDP_drawText("(mas so o VISIO GOSTA)!", 17, 20);
                 break;
 
             case 3: // Curiosidade 4: Narebinha (Gotty)
-                sprCuriosidade = SPR_addSprite(&spr_idle, 108, 134, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
-                VDP_drawText("CURIOSIDADE:",            19, 16);
-                VDP_drawText("O Narebinha foi",         19, 18);
-                VDP_drawText("inspirado no cara que",   19, 19);
-                VDP_drawText("apertou o START pela",    19, 20);
-                VDP_drawText("primeira vez!",           19, 21);
+                sprCuriosidade = SPR_addSprite(&spr_idle, 96, 142, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
+                VDP_drawText("CURIOSIDADE:",            17, 17);
+                VDP_drawText("O Narebinha foi",         17, 19);
+                VDP_drawText("inspirado no cara que",   17, 20);
+                VDP_drawText("apertou o START pela",    17, 21);
+                VDP_drawText("primeira vez!",           17, 22);
                 break;
 
             case 4: // Créditos
-                VDP_drawText("CREDITOS:",               23, 16);
-                VDP_drawText("Programacao:",            21, 18);
-                VDP_drawText("Henrique Beira",          20, 19);
-                VDP_drawText("Arte:",                   24, 21);
-                VDP_drawText("Thiago Gualtieri",        19, 22);
+                VDP_drawText("CREDITOS:",               23, 17);
+                VDP_drawText("Programacao:",            21, 19);
+                VDP_drawText("Henrique Beira",          20, 20);
+                VDP_drawText("Arte:",                   24, 22);
+                VDP_drawText("Thiago Gualtieri",        19, 23);
                 break;
 
             case 5: // Playtesters
-                VDP_drawText("PLAYTESTERS:",            21, 17);
-                VDP_drawText("Joci, Stakowian",         20, 19);
-                VDP_drawText("e Seba.",                 24, 20);
+                VDP_drawText("PLAYTESTERS:",            21, 18);
+                VDP_drawText("Joci, Stakowian",         20, 20);
+                VDP_drawText("e Seba.",                 24, 21);
                 break;
 
             case 6: // Obrigado
-                VDP_drawText("OBRIGADO POR FAZER",      18, 18);
-                VDP_drawText("PARTE DA NOSSA",          20, 19);
-                VDP_drawText("HISTORIA!",               23, 20);
+                VDP_drawText("OBRIGADO POR FAZER",      18, 19);
+                VDP_drawText("PARTE DA NOSSA",          20, 20);
+                VDP_drawText("HISTORIA!",               23, 21);
                 break;
         }
 
