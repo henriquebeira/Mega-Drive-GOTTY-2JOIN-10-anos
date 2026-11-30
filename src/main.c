@@ -18,6 +18,11 @@ int main(bool hard)
         executarTelaTutorial();
         SPR_reset();
         inicializarFonteHUD();
+        VDP_clearPlane(BG_B, TRUE);
+        PAL_setPalette(PAL2, img_titulo.palette->data, CPU);
+        VDP_setBackgroundColor(0);
+        VDP_drawImageEx(BG_B, &img_titulo, TILE_ATTR_FULL(PAL2, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+        SPR_initEx(280);        
 
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
