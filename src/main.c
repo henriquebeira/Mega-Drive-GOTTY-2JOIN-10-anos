@@ -63,7 +63,7 @@ int main(bool hard)
             u16 joyDebug = JOY_readJoypad(JOY_1);
             if ((joyDebug & (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) ==
                 (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) {
-                XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
+                XGM_stopPlayPCM(SOUND_PCM_CH2);
                 break;
             }
             if (edicao > 2 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
@@ -96,6 +96,7 @@ int main(bool hard)
         PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(0, PSG_ENVELOPE_MIN);
 
+        XGM_stopPlayPCM(SOUND_PCM_CH2);
         while (XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
             SYS_doVBlankProcess();
         }
