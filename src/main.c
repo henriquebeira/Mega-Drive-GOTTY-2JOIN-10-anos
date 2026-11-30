@@ -19,20 +19,25 @@ int main(bool hard)
         SPR_reset();
         inicializarFonteHUD();
 
+        // Desenha o fundo da tela inicial no plano BG_B usando a PAL0 exclusiva
+        VDP_clearPlane(BG_B, TRUE);
+        PAL_setPalette(PAL0, titulo_01.palette->data, CPU);
+        VDP_setBackgroundColor(0);
+        VDP_drawImageEx(BG_B, &titulo_01, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
         Inimigo disjuntor[MAX_DISJUNTOR];
         Inimigo pneu;
         Tiro tirosInimigo[MAX_TIROS_INIMIGO];
-        inicializarInimigos(n64, aranha, disjuntor, &pneu, tirosInimigo);     
+        inicializarInimigos(n64, aranha, disjuntor, &pneu, tirosInimigo);
 
         // --- INÍCIO DA FASE ---
-        XGM_startPlayPCM(BGM_JOGO_ID, 1, SOUND_PCM_CH2);
-
         u32 pontos = 0;
         u16 edicao = 1;
         u16 timerEdicao = 0;
 
+        // PAL0 = Fundo | PAL1 = Gotty, Tiros e HUD | PAL2 = Aranha/N64 | PAL3 = Disjuntor
         PAL_setPalette(PAL1, spr_idle.palette->data, DMA);
         PAL_setPalette(PAL2, spr_aranha.palette->data, DMA);
         PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
@@ -41,12 +46,11 @@ int main(bool hard)
         VDP_setHIntCounter(164);
         VDP_setHInterrupt(TRUE);
 
-        PAL_setPalette(PAL0, spr_tiros.palette->data, DMA);
-        PAL_setColor(0, RGB24_TO_VDPCOLOR(0x002266));
-        PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFFFFF));
+        VDP_setTextPalette(PAL1);
+        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
         atualizarContadorEdicao(edicao);
-        atualizarPlacar(pontos);    
+        atualizarPlacar(pontos);  
 
         Player player;
         Tiro tiros[MAX_TIROS];
