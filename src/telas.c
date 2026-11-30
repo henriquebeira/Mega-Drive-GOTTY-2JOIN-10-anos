@@ -211,7 +211,7 @@ void executarTelaFinal(u32 pontos) {
     VDP_drawText("Hi-Score",   24, 21);
     VDP_drawText(txtHiScore, 25, 22);
 
-    // Pisca "PRESS START" na coluna 22
+    // Pisca "PRESS START / TO CONTINUE"
     u8 timerPisca = 0;
     bool mostra = TRUE;
 
@@ -233,8 +233,10 @@ void executarTelaFinal(u32 pontos) {
             mostra = !mostra;
             if (mostra) {
                 VDP_drawText("PRESS START", 22, 25);
+                VDP_drawText("TO CONTINUE", 22, 26);
             } else {
                 VDP_clearText(22, 25, 11);
+                VDP_clearText(22, 26, 11);
             }
         }
 
@@ -268,8 +270,8 @@ void executarTelaFinal(u32 pontos) {
         }
 
         switch (tela) {
-            case 0: // Curiosidade 1: Aranha
-                sprCuriosidade = SPR_addSprite(&spr_aranha, 96, 146, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+            case 0: // Curiosidade 1: Aranha (abaixo dos pés do Gotty, y = 186)
+                sprCuriosidade = SPR_addSprite(&spr_aranha, 96, 186, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 17);
                 VDP_drawText("Visio faltou no 2JOIN",   17, 19);
                 VDP_drawText("com a desculpa de que",   17, 20);
@@ -277,23 +279,23 @@ void executarTelaFinal(u32 pontos) {
                 VDP_drawText("aranha!",                 17, 22);
                 break;
 
-            case 1: // Curiosidade 2: Disjuntor
-                sprCuriosidade = SPR_addSprite(&spr_disjuntor, 88, 146, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
+            case 1: // Curiosidade 2: Disjuntor (y = 186)
+                sprCuriosidade = SPR_addSprite(&spr_disjuntor, 88, 186, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 17);
                 VDP_drawText("Algumas gambiarras",      17, 19);
                 VDP_drawText("podem derrubar a rede",   17, 20);
                 VDP_drawText("eletrica varias vezes!",  17, 21);
                 break;
 
-            case 2: // Curiosidade 3: N64
-                sprCuriosidade = SPR_addSprite(&spr_n64, 100, 148, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
+            case 2: // Curiosidade 3: N64 (y = 188)
+                sprCuriosidade = SPR_addSprite(&spr_n64, 100, 188, TILE_ATTR(PAL2, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 17);
                 VDP_drawText("O controle nao presta",   17, 19);
                 VDP_drawText("(mas so o VISIO GOSTA)!", 17, 20);
                 break;
 
-            case 3: // Curiosidade 4: Narebinha (Gotty)
-                sprCuriosidade = SPR_addSprite(&spr_idle, 96, 142, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
+            case 3: // Curiosidade 4: Narebinha (Gotty) (y = 182)
+                sprCuriosidade = SPR_addSprite(&spr_idle, 96, 182, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 17);
                 VDP_drawText("O Narebinha foi",         17, 19);
                 VDP_drawText("inspirado no cara que",   17, 20);
@@ -337,6 +339,9 @@ void executarTelaFinal(u32 pontos) {
             SYS_doVBlankProcess();
         }
     }
+
+    // Fade out suave para preto no encerramento antes de voltar à tela inicial
+    PAL_fadeOutAll(60, FALSE);
 
     if (sprCuriosidade != NULL) {
         SPR_releaseSprite(sprCuriosidade);
