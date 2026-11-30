@@ -241,18 +241,17 @@ void executarTelaTutorial(void) {
     VDP_clearPlane(BG_A, FALSE);
     VDP_clearPlane(BG_B, FALSE);
 
-    PAL_setPalette(PAL0, img_final.palette->data, CPU);
-    VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+    PAL_setPalette(PAL0, img_final.palette->data, DMA);
+    VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, DMA);
 
     VDP_setTextPalette(PAL0);
     PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFCC00));
 
-    // Todas as linhas alinhadas na coluna 17 (22 caracteres cada, alinhadas com o banner)
-    VDP_drawText("Pneu:      1t =  1 pt ", 17, 16);
-    VDP_drawText("N64:       1t =  1 pt ", 17, 18);
-    VDP_drawText("Aranha:    2t =  2 pts", 17, 20);
-    VDP_drawText("Disjuntor: 3t =  3 pts", 17, 22);
-    VDP_drawText("2X:   dobra os pontos ", 17, 24);
+    VDP_drawText("Pneu: 1 tiro = 1 ponto", 17, 16);
+    VDP_drawText("N64:       1t = 1 pt  ", 17, 18);
+    VDP_drawText("Aranha:    2t = 2 pts ", 17, 20);
+    VDP_drawText("Disjuntor: 3t = 3 pts ", 17, 22);
+    VDP_drawText("2X: dobra os pontos   ", 17, 24);
 
     // Aguarda soltar START sem reiniciar a música
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
