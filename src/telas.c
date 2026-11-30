@@ -190,6 +190,9 @@ void executarTelaFinal(u32 pontos) {
         hiScore = pontos;
     }
 
+    // Inicia a música da tela inicial na tela de Score e créditos
+    XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+
     // Carrega a paleta e a arte da tela final (Gotty à esquerda + logo à direita)
     PAL_setPalette(PAL0, img_final.palette->data, CPU);
     PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFAA00));
@@ -208,23 +211,30 @@ void executarTelaFinal(u32 pontos) {
     VDP_drawText("Hi-Score",   24, 21);
     VDP_drawText(txtHiScore, 25, 22);
 
-    // Pisca "PRESS START" discreto na última linha
+    // Pisca "PRESS START" 1 caractere à esquerda (coluna 22)
     u8 timerPisca = 0;
     bool mostra = TRUE;
 
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
+        if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+        }
         SYS_doVBlankProcess();
     }
 
     while (TRUE) {
+        if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+        }
+
         timerPisca++;
         if (timerPisca >= 25) {
             timerPisca = 0;
             mostra = !mostra;
             if (mostra) {
-                VDP_drawText("PRESS START", 23, 25);
+                VDP_drawText("PRESS START", 22, 25);
             } else {
-                VDP_clearText(23, 25, 11);
+                VDP_clearText(22, 25, 11);
             }
         }
 
@@ -234,6 +244,9 @@ void executarTelaFinal(u32 pontos) {
 
     // Aguarda soltar START antes de iniciar a sequência de curiosidades
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
+        if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+        }
         SYS_doVBlankProcess();
     }
 
@@ -244,8 +257,9 @@ void executarTelaFinal(u32 pontos) {
     PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
 
     Sprite* sprCuriosidade = NULL;
+    bool pularCreditos = FALSE;
 
-    for (u8 tela = 0; tela < 7; tela++) {
+    for (u8 tela = 0; tela < 7 && !pularCreditos; tela++) {
         VDP_clearTextArea(14, 15, 26, 13);
 
         if (sprCuriosidade != NULL) {
@@ -308,8 +322,17 @@ void executarTelaFinal(u32 pontos) {
                 break;
         }
 
-        // Espera 3 segundos (180 frames a 60Hz) animando o sprite
-        for (u16 f = 0; f < 180; f++) {
+        // Espera 5 segundos (300 frames a 60Hz) ou sai direto ao apertar A, B ou C
+        for (u16 f = 0; f < 300; f++) {
+            if (!XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+                XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+            }
+
+            if (JOY_readJoypad(JOY_1) & (BUTTON_A | BUTTON_B | BUTTON_C)) {
+                pularCreditos = TRUE;
+                break;
+            }
+
             SPR_update();
             SYS_doVBlankProcess();
         }
@@ -320,6 +343,7 @@ void executarTelaFinal(u32 pontos) {
     }
     SPR_update();
 
+    XGM_stopPlayPCM(SOUND_PCM_CH2);
     VDP_clearPlane(BG_B, TRUE);
     VDP_clearTextArea(0, 0, 40, 28);
     VDP_setTextPalette(PAL0);
