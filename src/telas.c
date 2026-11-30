@@ -285,7 +285,7 @@ void executarTelaTutorial(void) {
     }
 
     // Para a música do menu apenas ao iniciar o jogo
-    XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
+    // XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
     VDP_clearPlane(BG_A, TRUE);
     VDP_clearPlane(BG_B, TRUE);
 }
