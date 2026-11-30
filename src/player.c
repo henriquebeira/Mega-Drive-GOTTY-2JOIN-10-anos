@@ -12,14 +12,14 @@ void inicializarPlayer(Player* p, Tiro tiros[]) {
     for (u8 i = 0; i < MAX_TIROS; i++) {
         tiros[i].ativo = FALSE;
         tiros[i].vx = 0;
-        tiros[i].sprite = SPR_addSprite(&spr_tiros, 0, -16, TILE_ATTR(PAL1, FALSE, FALSE, FALSE));
+        tiros[i].sprite = SPR_addSprite(&spr_tiros, 0, -16, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
         SPR_setVisibility(tiros[i].sprite, HIDDEN);
     }
 
     p->multiplicador = 1;
     p->killsNoNivel = 0;
     p->metaProximoNivel = 4;
-    p->spriteMult = SPR_addSprite(&spr_mult, 288, 44, TILE_ATTR(PAL1, FALSE, FALSE, FALSE));
+    p->spriteMult = SPR_addSprite(&spr_mult, 288, 44, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
     SPR_setVisibility(p->spriteMult, HIDDEN);
 
     p->timerToasty = 0;
