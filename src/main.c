@@ -64,17 +64,18 @@ int main(bool hard)
                 XGM_stopPlayPCM(SOUND_PCM_CH2);
                 break;
             }
+
+            // Encerra a fase somente quando a música acabar por completo
             if (edicao > 2 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
                 break;
             }
+
             timerEdicao++;
             if (timerEdicao >= 60) {
                 timerEdicao = 0;
-                edicao++;
-                atualizarContadorEdicao(edicao);
-
-                if (edicao >= 100) {
-                    break;
+                if (edicao < 100) {
+                    edicao++;
+                    atualizarContadorEdicao(edicao);
                 }
             }
 
@@ -82,10 +83,10 @@ int main(bool hard)
             atualizarInimigosETiros(n64, aranha, disjuntor, &pneu, tirosInimigo, &player, edicao);
             atualizarEstilhacos(estilhacos);
 
-             atualizarSomDanoPSG();
-             PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
-             SPR_update();
-             SYS_doVBlankProcess();
+            atualizarSomDanoPSG();
+            PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
+            SPR_update();
+            SYS_doVBlankProcess();
         }
 
         VDP_setHInterrupt(FALSE);
@@ -94,7 +95,6 @@ int main(bool hard)
         PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(0, PSG_ENVELOPE_MIN);
 
-        XGM_stopPlayPCM(SOUND_PCM_CH2);
         while (XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
             SYS_doVBlankProcess();
         }
