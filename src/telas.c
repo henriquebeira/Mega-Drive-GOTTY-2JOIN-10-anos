@@ -237,6 +237,58 @@ void executarTelaFinal(u32 pontos) {
     VDP_setTextPalette(PAL0);
 }
 
+void executarTelaTutorial(void) {
+    VDP_clearPlane(BG_A, TRUE);
+    VDP_clearPlane(BG_B, TRUE);
+
+    PAL_setPalette(PAL0, img_final.palette->data, CPU);
+    VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+
+    // Mesma cor dourada/amarela usada na tela de Score
+    VDP_setTextPalette(PAL0);
+    PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFCC00));
+
+    // Textos alinhados à direita do Gotty (colunas 17..39)
+    VDP_drawText("Pneu com 1 tiro",     18, 12);
+    VDP_drawText("ganha 1 ponto",       18, 13);
+
+    VDP_drawText("N64 com 1 tiro",      18, 15);
+    VDP_drawText("ganha 1 ponto",       18, 16);
+
+    VDP_drawText("Aranha com 2 tiros",  18, 18);
+    VDP_drawText("ganha 2 pontos",      18, 19);
+
+    VDP_drawText("Disjuntor com 3 tiros", 17, 21);
+    VDP_drawText("ganha 3 pontos",      18, 22);
+
+    VDP_drawText("2X multiplica pontos", 17, 24);
+
+    // Aguarda soltar START antes de aceitar A, B ou C
+    while (JOY_readJoypad(JOY_1) & BUTTON_START) {
+        SYS_doVBlankProcess();
+    }
+
+    u16 blinkTimer = 0;
+    while (TRUE) {
+        u16 joy = JOY_readJoypad(JOY_1);
+        if (joy & (BUTTON_A | BUTTON_B | BUTTON_C)) {
+            break;
+        }
+
+        blinkTimer++;
+        if ((blinkTimer % 40) < 25) {
+            VDP_drawText("PRESS A, B OR C", 20, 26);
+        } else {
+            VDP_clearText(20, 26, 15);
+        }
+
+        SYS_doVBlankProcess();
+    }
+
+    VDP_clearPlane(BG_A, TRUE);
+    VDP_clearPlane(BG_B, TRUE);
+}
+
 // Tiles sólidos coloridos para desenhar a barra vertical no BG_A
 static const u32 tileMoldura[8] = {
     0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
