@@ -269,7 +269,7 @@ void executarTelaTutorial(void) {
         if ((blinkTimer % 40) < 25) {
             VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
         } else {
-            VDP_clearText(16, 23, 24);
+            VDP_clearText(15, 23, 24);
         }
 
         SYS_doVBlankProcess();
