@@ -122,4 +122,6 @@ void iniciarMusicaSecretaPSG(void);
 void atualizarMusicaSecretaPSG(void);
 void pararMusicaSecretaPSG(void);
 
+void executarTelaTutorial(void);
+
 #endif
