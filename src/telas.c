@@ -583,11 +583,12 @@ static const u32 tileEstilhaco[32] = {
 static u8 timerEstilhacos = 0;
 
 void inicializarEstilhacos(Estilhaco estilhacos[]) {
-    VDP_loadTileData(tileEstilhaco, TILE_USER_INDEX + 3, 4, CPU);
+    u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
+    VDP_loadTileData(tileEstilhaco, tileEstilhacoBase, 4, CPU);
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
-        estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, TILE_USER_INDEX + 3), SPR_FLAG_AUTO_VISIBILITY);
-        SPR_setVRAMTileIndex(estilhacos[i].sprite, TILE_USER_INDEX + 3);
+        estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, tileEstilhacoBase), SPR_FLAG_AUTO_VISIBILITY);
+        SPR_setVRAMTileIndex(estilhacos[i].sprite, tileEstilhacoBase);
         SPR_setVisibility(estilhacos[i].sprite, HIDDEN);
     }
 }
@@ -597,6 +598,7 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
     static const s8 velY[] = { -3, -3,  1,  1 };
     static const bool hFlip[] = { FALSE, TRUE, FALSE, TRUE };
     static const bool vFlip[] = { FALSE, FALSE, TRUE, TRUE };
+    u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
 
     timerEstilhacos = 14;
 
@@ -607,7 +609,7 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
         estilhacos[i].vy = velY[i];
 
         SPR_setPalette(estilhacos[i].sprite, paleta);
-        SPR_setVRAMTileIndex(estilhacos[i].sprite, TILE_USER_INDEX + 3);
+        SPR_setVRAMTileIndex(estilhacos[i].sprite, tileEstilhacoBase);
         SPR_setHFlip(estilhacos[i].sprite, hFlip[i]);
         SPR_setVFlip(estilhacos[i].sprite, vFlip[i]);
         SPR_setPosition(estilhacos[i].sprite, estilhacos[i].x, estilhacos[i].y);
