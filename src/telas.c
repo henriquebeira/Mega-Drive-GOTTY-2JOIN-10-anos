@@ -62,6 +62,7 @@ void inicializarFonteHUD(void) {
 }
 
 void atualizarContadorEdicao(u16 edicao) {
+    PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
     if (edicao >= 100) {
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 1),  2, 1);
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 0),  3, 1);
@@ -87,6 +88,7 @@ void atualizarContadorEdicao(u16 edicao) {
 }
 
 void atualizarPlacar(u32 pontos) {
+    PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
     u32 temp = pontos;
     for (s8 i = 4; i >= 0; i--) {
         u8 digito = temp % 10;
