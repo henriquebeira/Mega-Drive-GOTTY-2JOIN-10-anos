@@ -78,7 +78,7 @@ static u16 timerOnda = 0;
 static u16 timerRespawnDisjuntor = 0;
 
 void inicializarInimigos(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[], Inimigo* pneu, Tiro tirosInimigo[]) {
-    timerOnda = 30;
+    timerOnda = 15;
     timerRespawnDisjuntor = 0;
 
     for (u8 i = 0; i < MAX_N64; i++) {
@@ -132,7 +132,7 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
         if (timerOnda > 0) {
             timerOnda--;
         } else {
-            timerOnda = 30;
+            timerOnda = 15;
             u8 ativosN64 = 0, ativosAranha = 0;
             for (u8 i = 0; i < MAX_N64; i++) if (n64[i].ativo) ativosN64++;
             for (u8 i = 0; i < MAX_ARANHA; i++) if (aranha[i].ativo) ativosAranha++;
