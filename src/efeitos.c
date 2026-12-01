@@ -81,7 +81,6 @@ void atualizarSomDanoPSG(void) {
 
 #define N_TILES_ESTILHACO 32
 
-// Gera dinamicamente o tile 8x8 do fragmento usando 3 índices de cor reais do inimigo destruído
 static void carregarTileEstilhacoColorido(u16 tileBase, u8 cBorda, u8 cMeio, u8 cCentro) {
     u32 b = cBorda, m = cMeio, c = cCentro;
     u32 tiles[N_TILES_ESTILHACO] = {
@@ -122,7 +121,7 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
 
     u8 cBorda = 1, cMeio = 2, cCentro = 3;
     if (spriteDef == &spr_aranha) {
-        cBorda = 2; cMeio = 4; cCentro = 6;
+        cBorda = 14; cMeio = 12; cCentro = 10;
     } else if (spriteDef == &spr_n64) {
         cBorda = 15; cMeio = 8; cCentro = 11;
     } else if (spriteDef == &spr_disjuntor) {
