@@ -34,7 +34,7 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
                 s16 centroTiroY = tirosInimigo[i].y + 8;
 
                 s16 dx = centroAlvoX - centroTiroX;
-                s16 dy = centroAlvoY - centroTiroY;
+                s16 dy = centroAlvoY - centroTiroY - 8;
                 if (dy < 16) dy = 16;
 
                 s16 dist = abs(dx) + abs(dy);
