@@ -79,14 +79,15 @@ static void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playe
         if (!tirosInimigo[i].ativo) {
             tirosInimigo[i].ativo = TRUE;
 
+            // Todos os tiros inimigos usam a animação 0 (laranja/fogo)
+            SPR_setAnim(tirosInimigo[i].sprite, 0);
+
             if (inimigo->tipo == TIPO_N64) {
-                SPR_setAnim(tirosInimigo[i].sprite, 1);
                 tirosInimigo[i].x = inimigo->x + 4;
                 tirosInimigo[i].y = inimigo->y + 20;
                 tirosInimigo[i].vx = 0;
                 tirosInimigo[i].vy = 3;
             } else {
-                SPR_setAnim(tirosInimigo[i].sprite, 2);
                 tirosInimigo[i].x = inimigo->x + 8;
                 tirosInimigo[i].y = inimigo->y + 24;
 
