@@ -21,7 +21,7 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
                 tirosInimigo[i].x = inimigo->x + 4;
                 tirosInimigo[i].y = inimigo->y + 20;
                 tirosInimigo[i].vx = 0;
-                tirosInimigo[i].vy = 3;
+                tirosInimigo[i].vy = 1;
             } else {
                 SPR_setPalette(tirosInimigo[i].sprite, PAL0);
                 SPR_setAnim(tirosInimigo[i].sprite, 2);
@@ -38,7 +38,7 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
                 if (dy < 16) dy = 16;
 
                 s16 dist = abs(dx) + abs(dy);
-                s16 velocidade = 3;
+                s16 velocidade = 1;
 
                 tirosInimigo[i].vx = (dx * velocidade) / dist;
                 tirosInimigo[i].vy = (dy * velocidade) / dist;
