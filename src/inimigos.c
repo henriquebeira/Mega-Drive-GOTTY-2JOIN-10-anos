@@ -84,6 +84,7 @@ static void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playe
             SPR_setVFlip(tirosInimigo[i].sprite, TRUE);
 
             if (inimigo->tipo == TIPO_N64) {
+                SPR_setHFlip(tirosInimigo[i].sprite, FALSE);
                 tirosInimigo[i].x = inimigo->x + 4;
                 tirosInimigo[i].y = inimigo->y + 20;
                 tirosInimigo[i].vx = 0;
@@ -107,6 +108,9 @@ static void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playe
                 tirosInimigo[i].vx = (dx * velocidade) / dist;
                 tirosInimigo[i].vy = (dy * velocidade) / dist;
                 if (tirosInimigo[i].vy < 1) tirosInimigo[i].vy = 1;
+
+                // Inclina visualmente conforme o lado do disparo diagonal
+                SPR_setHFlip(tirosInimigo[i].sprite, (tirosInimigo[i].vx < 0));
             }
 
             SPR_setPosition(tirosInimigo[i].sprite, tirosInimigo[i].x, tirosInimigo[i].y);
