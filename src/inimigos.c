@@ -6,7 +6,7 @@ void spawnN64(Inimigo* n64) {
     n64->altura = 24;
     n64->hp = 1;
     n64->x = 16 + (random() % 265);
-    n64->y = 36 + (random() % 60);
+    n64->y = 28 + (random() % 60);
     n64->baseX = n64->x;
     n64->baseY = n64->y;
     n64->vx = 0;
@@ -25,7 +25,7 @@ void spawnAranha(Inimigo* aranha) {
     aranha->altura = 32;
     aranha->hp = 2;
     aranha->x = 32 + (random() % 225);
-    aranha->y = 28 + (random() % 69);
+    aranha->y = 20 + (random() % 69);
     aranha->baseX = aranha->x;
     aranha->baseY = aranha->y;
     aranha->vx = 1;
@@ -46,7 +46,7 @@ void spawnDisjuntor(Inimigo* disjuntor, s16 playerX) {
     disjuntor->x = playerX;
     if (disjuntor->x < 0) disjuntor->x = 0;
     if (disjuntor->x > 272) disjuntor->x = 272;
-    disjuntor->y = 137;
+    disjuntor->y = 129;
     disjuntor->vx = 0;
     disjuntor->vy = 0;
     disjuntor->ativo = TRUE;
@@ -63,7 +63,7 @@ void spawnPneu(Inimigo* pneu) {
     pneu->altura = 24;
     pneu->hp = 1;
     pneu->x = 320;
-    pneu->y = 198;
+    pneu->y = 190;
     pneu->vx = -1;
     pneu->vy = -4;
     pneu->ativo = TRUE;
@@ -222,8 +222,8 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
             pneu->vx = -2;
         }
 
-        if (pneu->y >= 190) {
-            pneu->y = 190;
+        if (pneu->y >= 182) {
+            pneu->y = 182;
             pneu->vy = -7;
         } else if (pneu->timerTiro % 3 == 0) {
             pneu->vy++;
