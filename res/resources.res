@@ -11,6 +11,7 @@ IMAGE img_titulo "titulo_01.png" FAST
 IMAGE bg_stage1 "bg_stage1.png" BEST
 IMAGE bg_stage2 "bg_stage2.png" BEST
 IMAGE img_final "tela_final.png" BEST
+IMAGE bg_gameplay "bg_gameplay.png" BEST
 WAV sfx_tiro "laserShoot.wav" XGM
 WAV sfx_toasty "toastyV3.wav" XGM
 WAV sfx_dano "hitHurt.wav" XGM
