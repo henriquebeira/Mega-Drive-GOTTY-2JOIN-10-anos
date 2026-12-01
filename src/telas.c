@@ -15,7 +15,7 @@ void executarTelaInicial(void) {
     // 2. Monta a paleta completa (PAL0 = img_titulo + índice 31 = branco do texto) para o fade in
     u16 paletaTelaInicial[64];
     memset(paletaTelaInicial, 0, sizeof(paletaTelaInicial));
-    memcpy(&paletaTelaInicial[0], img_titulo.palette->data, 16 * sizeof(u16));
+    memcpy(paletaTelaInicial, img_titulo.palette->data, 16 * sizeof(u16));
     paletaTelaInicial[31] = RGB24_TO_VDPCOLOR(0xFFFFFF);
 
     // 3. Fade in suave de 60 frames (1 segundo) do preto até a tela iluminada
