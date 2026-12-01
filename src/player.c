@@ -19,7 +19,7 @@ void inicializarPlayer(Player* p, Tiro tiros[]) {
     p->multiplicador = 1;
     p->killsNoNivel = 0;
     p->metaProximoNivel = 4;
-    p->spriteMult = SPR_addSprite(&spr_mult, 288, 36, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+    p->spriteMult = SPR_addSprite(&spr_mult, 288, 36, TILE_ATTR(PAL1, FALSE, FALSE, FALSE));
     SPR_setVisibility(p->spriteMult, HIDDEN);
 
     p->timerToasty = 0;
@@ -50,11 +50,9 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
     if (p->x > 288) p->x = 288;
 
     if (movendoAgora && !p->andando) {
-        PAL_setPalette(PAL1, spr_run.palette->data, DMA);
         SPR_setDefinition(p->sprite, &spr_run);
         p->andando = TRUE;
     } else if (!movendoAgora && p->andando) {
-        PAL_setPalette(PAL1, spr_idle.palette->data, DMA);
         SPR_setDefinition(p->sprite, &spr_idle);
         p->andando = FALSE;
     }
