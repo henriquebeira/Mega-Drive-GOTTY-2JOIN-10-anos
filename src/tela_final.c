@@ -12,7 +12,8 @@ void executarTelaFinal(u32 pontos) {
     VDP_clearPlane(BG_B, TRUE);
     VDP_clearTextArea(0, 0, 40, 28);
 
-    // Atualiza o Hi-Score se a pontuação atual for maior
+    // Limita a 4 dígitos (9999) e atualiza o Hi-Score
+    if (pontos > 9999) pontos = 9999;
     if (pontos > hiScore) {
         hiScore = pontos;
     }
@@ -29,14 +30,14 @@ void executarTelaFinal(u32 pontos) {
 
     char txtScore[12];
     char txtHiScore[12];
-    sprintf(txtScore, "%05lu", pontos);
-    sprintf(txtHiScore, "%05lu", hiScore);
+    sprintf(txtScore, "%04lu", pontos);
+    sprintf(txtHiScore, "%04lu", hiScore);
 
     VDP_drawText("Score",      25, 17);
-    VDP_drawText(txtScore,   25, 18);
+    VDP_drawText(txtScore,   26, 18);
 
     VDP_drawText("Hi-Score",   24, 21);
-    VDP_drawText(txtHiScore, 25, 22);
+    VDP_drawText(txtHiScore, 26, 22);
 
     // Pisca "PRESS START / TO CONTINUE"
     u8 timerPisca = 0;
