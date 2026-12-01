@@ -124,4 +124,8 @@ void pararMusicaSecretaPSG(void);
 
 void executarTelaTutorial(void);
 
+void inicializarTirosInimigo(Tiro tirosInimigo[]);
+void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16 playerY);
+void atualizarTirosInimigo(Tiro tirosInimigo[], Player* player);
+
 #endif
