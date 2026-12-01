@@ -40,7 +40,9 @@ int main(bool hard)
 
         PAL_setPalette(PAL1, spr_idle.palette->data, DMA);
         PAL_setPalette(PAL2, spr_aranha.palette->data, DMA);
-        PAL_setColor(47, RGB24_TO_VDPCOLOR(0x1166FF)); // Azul brilhante fixo para os tiros na PAL2
+        PAL_setColor(45, RGB24_TO_VDPCOLOR(0x001144)); // Contorno azul-marinho escuro dos tiros
+        PAL_setColor(46, RGB24_TO_VDPCOLOR(0x1155EE)); // Azul royal principal dos tiros
+        PAL_setColor(47, RGB24_TO_VDPCOLOR(0x55AAFF)); // Brilho azul claro dos tiros
         PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
         PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
 
