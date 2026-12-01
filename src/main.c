@@ -77,7 +77,7 @@ int main(bool hard)
             }
 
             timerEdicao++;
-            // Meio segundo (30 frames) antes de chegar no 50 2JOIN, escurece apenas o fundo (PAL0)
+            // Meio segundo (30 frames) antes do 50 2JOIN, escurece apenas o fundo (PAL0)
             if (edicao == 49 && timerEdicao == 30) {
                 PAL_fadeOut(0, 15, 30, TRUE);
             }
@@ -88,11 +88,13 @@ int main(bool hard)
                     edicao++;
                     atualizarContadorEdicao(edicao);
 
-                    // Ao atingir 50 2JOIN, troca o cenário e faz o fade in de meio segundo (30 frames)
+                    // Opção 2: pausa HBlank durante a cópia do bg_gameplay2 e faz o fade in de 0,5s
                     if (edicao == 50) {
+                        VDP_setHInterrupt(FALSE);
                         VDP_clearPlane(BG_B, TRUE);
                         VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
                         PAL_fadeIn(0, 15, bg_gameplay2.palette->data, 30, TRUE);
+                        VDP_setHInterrupt(TRUE);
                     }
                 }
             }
