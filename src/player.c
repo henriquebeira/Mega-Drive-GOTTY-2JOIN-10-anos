@@ -2,7 +2,7 @@
 
 void inicializarPlayer(Player* p, Tiro tiros[]) {
     p->x = 136;
-    p->y = 174;
+    p->y = 166;
     p->andando = FALSE;
     p->olhandoDireita = TRUE;
     p->cooldownTiro = 0;
@@ -19,7 +19,7 @@ void inicializarPlayer(Player* p, Tiro tiros[]) {
     p->multiplicador = 1;
     p->killsNoNivel = 0;
     p->metaProximoNivel = 4;
-    p->spriteMult = SPR_addSprite(&spr_mult, 288, 44, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
+    p->spriteMult = SPR_addSprite(&spr_mult, 288, 36, TILE_ATTR(PAL2, FALSE, FALSE, FALSE));
     SPR_setVisibility(p->spriteMult, HIDDEN);
 
     p->timerToasty = 0;
