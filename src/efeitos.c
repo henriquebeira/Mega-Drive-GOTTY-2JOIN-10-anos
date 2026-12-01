@@ -81,21 +81,32 @@ void atualizarSomDanoPSG(void) {
 
 #define N_TILES_ESTILHACO 32
 
-static void carregarTileEstilhacoColorido(u16 tileBase, u8 cBorda, u8 cMeio, u8 cCentro) {
-    u32 b = cBorda, m = cMeio, c = cCentro;
-    u32 tiles[N_TILES_ESTILHACO] = {
-        (b<<20) | (b<<16) | (b<<12),
-        (b<<24) | (m<<20) | (m<<16) | (c<<12) | (b<<8),
-        (b<<28) | (m<<24) | (c<<20) | (c<<16) | (m<<12) | (m<<8) | (b<<4),
-        (b<<28) | (c<<24) | (m<<20) | (m<<16) | (c<<12) | (c<<8) | (b<<4),
-        (b<<24) | (m<<20) | (c<<16) | (m<<12) | (b<<8),
-        (b<<20) | (m<<16) | (b<<12),
-        (b<<16),
-        0x00000000,
-        0,0,0,0,0,0,0,0,
-        0,0,0,0,0,0,0,0,
-        0,0,0,0,0,0,0,0
+// Extrai 1 tile real (8x8) do centro do sprite do inimigo e recorta em formato de estilhaço
+static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
+    u32 tiles[N_TILES_ESTILHACO];
+    memset(tiles, 0, sizeof(tiles));
+
+    // Máscara de estilhaço 8x8 (0xF mantém o pixel real do inimigo, 0x0 deixa transparente)
+    static const u32 mascara[8] = {
+        0x00FFF000,
+        0x0FFFFF00,
+        0xFFFFFFF0,
+        0xFFFFFFF0,
+        0x0FFFFF00,
+        0x00FFF000,
+        0x000F0000,
+        0x00000000
     };
+
+    const TileSet* ts = spriteDef->animations[0]->frames[0]->tileset;
+    // Pega um tile central do sprite (onde estão as cores principais do corpo do inimigo)
+    u16 idxCentro = ts->numTile / 2;
+    const u32* dadosReais = &ts->tiles[idxCentro * 8];
+
+    for (u8 linha = 0; linha < 8; linha++) {
+        tiles[linha] = dadosReais[linha] & mascara[linha];
+    }
+
     VDP_loadTileData(tiles, tileBase, 4, CPU);
 }
 
@@ -103,7 +114,7 @@ static u8 timerEstilhacos = 0;
 
 void inicializarEstilhacos(Estilhaco estilhacos[]) {
     u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
-    carregarTileEstilhacoColorido(tileEstilhacoBase, 1, 2, 3);
+    carregarTileRealDoInimigo(tileEstilhacoBase, &spr_n64);
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
         estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, tileEstilhacoBase), SPR_FLAG_AUTO_VISIBILITY);
@@ -119,18 +130,8 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
     static const bool vFlip[] = { FALSE, FALSE, TRUE, TRUE };
     u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
 
-    u8 cBorda = 1, cMeio = 2, cCentro = 3;
-    if (spriteDef == &spr_aranha) {
-        cBorda = 14; cMeio = 12; cCentro = 10;
-    } else if (spriteDef == &spr_n64) {
-        cBorda = 15; cMeio = 2; cCentro = 4;
-    } else if (spriteDef == &spr_disjuntor) {
-        cBorda = 15; cMeio = 5; cCentro = 9;
-    } else if (spriteDef == &spr_pneu) {
-        cBorda = 15; cMeio = 2; cCentro = 4;
-    }
-
-    carregarTileEstilhacoColorido(tileEstilhacoBase, cBorda, cMeio, cCentro);
+    // Copia um fragmento real do próprio sprite destruído!
+    carregarTileRealDoInimigo(tileEstilhacoBase, spriteDef);
     timerEstilhacos = 14;
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
