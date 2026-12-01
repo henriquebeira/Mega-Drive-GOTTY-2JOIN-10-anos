@@ -41,6 +41,7 @@ int main(bool hard)
         PAL_setPalette(PAL1, spr_idle.palette->data, DMA);
         PAL_setPalette(PAL2, spr_aranha.palette->data, DMA);
         PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
+        PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
 
         SYS_setHIntCallback(onHBlankToasty);
         VDP_setHIntCounter(164);
@@ -107,6 +108,7 @@ int main(bool hard)
 
                 atualizarSomDanoPSG();
                 PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
+                PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
                 PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
                 SPR_update();
             }
