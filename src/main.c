@@ -93,6 +93,7 @@ int main(bool hard)
 
                 atualizarSomDanoPSG();
                 PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
+                PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
                 SPR_update();
             }
 
