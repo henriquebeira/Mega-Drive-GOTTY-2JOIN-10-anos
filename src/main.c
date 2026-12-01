@@ -24,7 +24,7 @@ int main(bool hard)
         PAL_setPalette(PAL0, bg_gameplay.palette->data, CPU);
         VDP_setBackgroundColor(0);
         VDP_drawImageEx(BG_B, &bg_gameplay, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-        SPR_initEx(180);
+        SPR_initEx(260);
 
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
