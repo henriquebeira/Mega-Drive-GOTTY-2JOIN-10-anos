@@ -38,12 +38,11 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
                 if (dy < 16) dy = 16;
 
                 s16 dist = abs(dx) + abs(dy);
-                s16 velocidade = 2;
+                s16 velocidade = 3;
 
                 tirosInimigo[i].vx = (dx * velocidade) / dist;
                 tirosInimigo[i].vy = (dy * velocidade) / dist;
 
-                // Mantém o movimento diagonal mesmo quando a velocidade é 2
                 if (tirosInimigo[i].vx == 0 && abs(dx) > 24) {
                     tirosInimigo[i].vx = (dx > 0) ? 1 : -1;
                 }
