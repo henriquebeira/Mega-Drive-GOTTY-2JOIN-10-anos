@@ -79,20 +79,32 @@ void atualizarSomDanoPSG(void) {
     }
 }
 
-// 4 tiles seguidos (16x16 total): 1º tile tem o fragmento 8x8, os outros 3 ficam transparentes (0)
-static const u32 tileEstilhaco[32] = {
-    0x00111000, 0x01223100, 0x12332210, 0x13223310,
-    0x01232100, 0x00121000, 0x00010000, 0x00000000,
-    0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0,
-    0,0,0,0,0,0,0,0
-};
+#define N_TILES_ESTILHACO 32
+
+// Gera dinamicamente o tile 8x8 do fragmento usando 3 índices de cor reais do inimigo destruído
+static void carregarTileEstilhacoColorido(u16 tileBase, u8 cBorda, u8 cMeio, u8 cCentro) {
+    u32 b = cBorda, m = cMeio, c = cCentro;
+    u32 tiles[N_TILES_ESTILHACO] = {
+        (b<<20) | (b<<16) | (b<<12),
+        (b<<24) | (m<<20) | (m<<16) | (c<<12) | (b<<8),
+        (b<<28) | (m<<24) | (c<<20) | (c<<16) | (m<<12) | (m<<8) | (b<<4),
+        (b<<28) | (c<<24) | (m<<20) | (m<<16) | (c<<12) | (c<<8) | (b<<4),
+        (b<<24) | (m<<20) | (c<<16) | (m<<12) | (b<<8),
+        (b<<20) | (m<<16) | (b<<12),
+        (b<<16),
+        0x00000000,
+        0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0
+    };
+    VDP_loadTileData(tiles, tileBase, 4, CPU);
+}
 
 static u8 timerEstilhacos = 0;
 
 void inicializarEstilhacos(Estilhaco estilhacos[]) {
     u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
-    VDP_loadTileData(tileEstilhaco, tileEstilhacoBase, 4, CPU);
+    carregarTileEstilhacoColorido(tileEstilhacoBase, 1, 2, 3);
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
         estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, tileEstilhacoBase), SPR_FLAG_AUTO_VISIBILITY);
@@ -108,6 +120,18 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
     static const bool vFlip[] = { FALSE, FALSE, TRUE, TRUE };
     u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
 
+    u8 cBorda = 1, cMeio = 2, cCentro = 3;
+    if (spriteDef == &spr_aranha) {
+        cBorda = 2; cMeio = 4; cCentro = 6;
+    } else if (spriteDef == &spr_n64) {
+        cBorda = 15; cMeio = 8; cCentro = 11;
+    } else if (spriteDef == &spr_disjuntor) {
+        cBorda = 15; cMeio = 5; cCentro = 9;
+    } else if (spriteDef == &spr_pneu) {
+        cBorda = 15; cMeio = 2; cCentro = 4;
+    }
+
+    carregarTileEstilhacoColorido(tileEstilhacoBase, cBorda, cMeio, cCentro);
     timerEstilhacos = 14;
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
