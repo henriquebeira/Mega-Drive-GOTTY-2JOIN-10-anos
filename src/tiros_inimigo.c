@@ -16,12 +16,14 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
             SPR_setHFlip(tirosInimigo[i].sprite, FALSE);
 
             if (inimigo->tipo == TIPO_N64) {
+                SPR_setPalette(tirosInimigo[i].sprite, PAL1);
                 SPR_setAnim(tirosInimigo[i].sprite, 1);
                 tirosInimigo[i].x = inimigo->x + 4;
                 tirosInimigo[i].y = inimigo->y + 20;
                 tirosInimigo[i].vx = 0;
                 tirosInimigo[i].vy = 3;
             } else {
+                SPR_setPalette(tirosInimigo[i].sprite, PAL0);
                 SPR_setAnim(tirosInimigo[i].sprite, 2);
                 tirosInimigo[i].x = inimigo->x + 8;
                 tirosInimigo[i].y = inimigo->y + 24;
