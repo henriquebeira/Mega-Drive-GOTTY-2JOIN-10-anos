@@ -83,12 +83,11 @@ void atualizarSomDanoPSG(void) {
 #define SET_ROW(arr, i, val) (*(arr + (i)) = (val))
 #define GET_ROW(arr, i) (*(arr + (i)))
 
-// Extrai 1 tile real (8x8) mais preenchido do sprite do inimigo e recorta em formato de estilhaço sólido
+// Extrai 1 tile real (8x8) mais preenchido do sprite do inimigo com interrupções protegidas
 static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
 
-    // Pneu (PAL1): pedaço sólido de borracha preta e cinza
     if (spriteDef == &spr_pneu) {
         SET_ROW(tiles, 0, 0x00111000);
         SET_ROW(tiles, 1, 0x01222100);
@@ -98,11 +97,14 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         SET_ROW(tiles, 5, 0x00121000);
         SET_ROW(tiles, 6, 0x00010000);
         SET_ROW(tiles, 7, 0x00000000);
+
+        SYS_disableInts();
         VDP_loadTileData(tiles, tileBase, 4, CPU);
+        SYS_enableInts();
         return;
     }
 
-    u32 mascara[8];
+    u32 mascara;
     SET_ROW(mascara, 0, 0x00FFF000);
     SET_ROW(mascara, 1, 0x0FFFFF00);
     SET_ROW(mascara, 2, 0xFFFFFFF0);
@@ -112,8 +114,7 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
     SET_ROW(mascara, 6, 0x000F0000);
     SET_ROW(mascara, 7, 0x00000000);
 
-    // Escolhe automaticamente o tile 8x8 mais sólido e preenchido do inimigo (N64, Aranha ou Disjuntor)
-    const TileSet* ts = (*(spriteDef->animations))->frames[0]->tileset;
+    const TileSet* ts = (*(spriteDef->animations))->frames->tileset;
     u16 melhorTile = 0;
     u8 maxPixels = 0;
     for (u16 t = 0; t < ts->numTile; t++) {
@@ -136,7 +137,9 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         SET_ROW(tiles, l, GET_ROW(src, l) & GET_ROW(mascara, l));
     }
 
+    SYS_disableInts();
     VDP_loadTileData(tiles, tileBase, 4, CPU);
+    SYS_enableInts();
 }
 
 static u8 timerEstilhacos = 0;
@@ -159,7 +162,6 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
     static const bool vFlip[] = { FALSE, FALSE, TRUE, TRUE };
     u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
 
-    // Copia um fragmento real do próprio sprite destruído!
     carregarTileRealDoInimigo(tileEstilhacoBase, spriteDef);
     timerEstilhacos = 14;
 
