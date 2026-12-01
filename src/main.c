@@ -47,6 +47,7 @@ int main(bool hard)
         VDP_setHInterrupt(TRUE);
 
         VDP_setTextPalette(PAL1);
+        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
         atualizarContadorEdicao(edicao);
         atualizarPlacar(pontos);
