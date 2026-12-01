@@ -136,7 +136,7 @@ void executarTelaFinal(u32 pontos) {
                 break;
 
             case 4: // Créditos
-                VDP_drawText("CREDITOS:",               23, 18);
+                VDP_drawText("CREDITOS:",               22, 18);
                 VDP_drawText("Programacao:",            21, 20);
                 VDP_drawText("Henrique Beira",          20, 21);
                 VDP_drawText("Arte:",                   24, 23);
