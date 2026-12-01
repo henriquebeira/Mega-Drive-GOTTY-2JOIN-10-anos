@@ -19,11 +19,11 @@ int main(bool hard)
         SPR_reset();
         inicializarFonteHUD();
 
-        // Desenha o fundo da tela de Score no plano BG_B usando a PAL0
+        // Desenha o fundo do galpão no plano BG_B usando a PAL0
         VDP_clearPlane(BG_B, TRUE);
-        PAL_setPalette(PAL0, img_final.palette->data, CPU);
+        PAL_setPalette(PAL0, bg_gameplay.palette->data, CPU);
         VDP_setBackgroundColor(0);
-        VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+        VDP_drawImageEx(BG_B, &bg_gameplay, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
         SPR_initEx(280);
 
         Inimigo n64[MAX_N64];
