@@ -3,7 +3,7 @@
 static u16 tileHudBase = 0;
 
 // Desenho dos números 0-9 usando apenas 'F' (índice 15 = branco puro)
-static const u32 glyphsHUD = {
+static const u32 glyphsHUD[10][8] = {
     { 0x00FFFF00, 0x0FFFFFF0, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0x0FFFFFF0, 0x00FFFF00 },
     { 0x000FF000, 0x00FFFF00, 0x0FFFFF00, 0x00FFFF00, 0x00FFFF00, 0x00FFFF00, 0x0FFFFFF0, 0x0FFFFFF0 },
     { 0x0FFFFF00, 0xFFFFFFF0, 0x0F000FFF, 0x00FFFFF0, 0x0FFFFFF0, 0xFFF00000, 0xFFFFFFF0, 0xFFFFFFF0 },
@@ -17,7 +17,7 @@ static const u32 glyphsHUD = {
 };
 
 // Desenho das letras 'J', 'O', 'I', 'N' usando apenas 'F' (índice 15 = branco puro)
-static const u32 glyphsJOIN = {
+static const u32 glyphsJOIN[4][8] = {
     { 0x000FFFF0, 0x0000FFF0, 0x0000FFF0, 0x0000FFF0, 0x0F00FFF0, 0xFFF0FFF0, 0x0FFFFF00, 0x00FFF000 },
     { 0x00FFFF00, 0x0FFFFFF0, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0x0FFFFFF0, 0x00FFFF00 },
     { 0x0FFFFF00, 0x0FFFFF00, 0x00FFF000, 0x00FFF000, 0x00FFF000, 0x00FFF000, 0x0FFFFF00, 0x0FFFFF00 },
@@ -25,17 +25,17 @@ static const u32 glyphsJOIN = {
 };
 
 // Tiles sólidos coloridos para desenhar a barra vertical no BG_A
-static const u32 tileVazio = {
+static const u32 tileVazio[8] = {
     0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF,
     0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF
 };
 
-static const u32 tileMoldura = {
+static const u32 tileMoldura[8] = {
     0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
     0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF
 };
 
-static const u32 tileCheio = {
+static const u32 tileCheio[8] = {
     0xF999999F, 0xF999999F, 0xF999999F, 0xF999999F,
     0xF999999F, 0xF999999F, 0xF999999F, 0xF999999F
 };
