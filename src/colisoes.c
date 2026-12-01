@@ -75,7 +75,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
             }
         }
 
-        // 4. Pneu (5 pontos x multiplicador)
+        // 4. Pneu (4 pontos x multiplicador)
         if (tiros[i].ativo && pneu->ativo &&
             tiros[i].x + 14 > pneu->x && tiros[i].x + 2 < pneu->x + pneu->largura &&
             tiros[i].y + 14 > pneu->y && tiros[i].y + 2 < pneu->y + pneu->altura) {
@@ -87,7 +87,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
             SPR_setVisibility(pneu->sprite, HIDDEN);
             dispararEstilhacos(estilhacos, &spr_pneu, PAL1, pneu->x + 16, pneu->y + 16);
             XGM_startPlayPCM(SFX_EXPLOSAO_ID, 12, SOUND_PCM_CH4);
-            *pontos += (5 * p->multiplicador);
+            *pontos += (4 * p->multiplicador);
             atualizarPlacar(*pontos);
             registrarAbateCombo(p);
         }
