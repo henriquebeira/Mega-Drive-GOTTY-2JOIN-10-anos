@@ -81,12 +81,12 @@ void atualizarSomDanoPSG(void) {
 
 #define N_TILES_ESTILHACO 32
 
-// Extrai 1 tile real (8x8) do sprite do inimigo e recorta em formato de estilhaço
+// Extrai 1 tile real (8x8) do sprite do inimigo e recorta em formato de estilhaço sólido
 static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
 
-    // Para o Pneu, usa tons escuros de borracha da PAL1 (sem pegar o furo vazio do centro do aro)
+    // Pneu (PAL1): pedaço sólido de borracha preta e cinza
     if (spriteDef == &spr_pneu) {
         tiles[0] = 0x00111000;
         tiles[1] = 0x01222100;
@@ -100,7 +100,21 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         return;
     }
 
-    // Máscara de estilhaço 8x8 (0xF mantém o pixel real do inimigo, 0x0 deixa transparente)
+    // N64 (PAL3): pedaço sólido cinza-chumbo, cinza-claro e detalhe vermelho do controle
+    if (spriteDef == &spr_n64) {
+        tiles[0] = 0x00FFF000;
+        tiles[1] = 0x0F222F00;
+        tiles[2] = 0xF23322F0;
+        tiles[3] = 0xF23422F0;
+        tiles[4] = 0x0F222F00;
+        tiles[5] = 0x00F2F000;
+        tiles[6] = 0x000F0000;
+        tiles[7] = 0x00000000;
+        VDP_loadTileData(tiles, tileBase, 4, CPU);
+        return;
+    }
+
+    // Aranha e Disjuntor: recorta o centro real sem buracos transparentes
     u32 mascara[8];
     mascara[0] = 0x00FFF000;
     mascara[1] = 0x0FFFFF00;
@@ -112,7 +126,6 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
     mascara[7] = 0x00000000;
 
     const TileSet* ts = spriteDef->animations[0]->frames[0]->tileset;
-    // Pega um tile central do sprite (onde estão as cores principais do corpo do inimigo)
     u16 idxCentro = ts->numTile / 2;
     const u32* dadosReais = &ts->tiles[idxCentro * 8];
 
