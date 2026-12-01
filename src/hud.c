@@ -132,7 +132,7 @@ void registrarAbateCombo(Player* p) {
         if (p->killsNoNivel >= p->metaProximoNivel) {
             p->multiplicador++;
             p->killsNoNivel = 0;
-            p->metaProximoNivel = 4 + (p->multiplicador - 1) * 2;
+            p->metaProximoNivel = 2 + p->multiplicador;
             XGM_startPlayPCM(SFX_TOASTY_ID, 15, SOUND_PCM_CH3);
             p->timerToasty = 65;
         }
@@ -143,6 +143,6 @@ void registrarAbateCombo(Player* p) {
 void resetarCombo(Player* p) {
     p->multiplicador = 1;
     p->killsNoNivel = 0;
-    p->metaProximoNivel = 4;
+    p->metaProximoNivel = 3;
     atualizarBarraCombo(p);
 }
