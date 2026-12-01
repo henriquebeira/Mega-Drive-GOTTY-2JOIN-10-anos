@@ -79,11 +79,12 @@ void atualizarContadorEdicao(u16 edicao) {
 
 void atualizarPlacar(u32 pontos) {
     PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
+    if (pontos > 9999) pontos = 9999;
     u32 temp = pontos;
-    for (s8 i = 4; i >= 0; i--) {
+    for (s8 i = 3; i >= 0; i--) {
         u8 digito = temp % 10;
         temp /= 10;
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + digito), 33 + i, 1);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + digito), 34 + i, 1);
     }
 }
 
