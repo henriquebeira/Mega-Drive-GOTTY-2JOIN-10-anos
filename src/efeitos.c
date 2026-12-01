@@ -80,7 +80,7 @@ void atualizarSomDanoPSG(void) {
 }
 
 // 4 tiles seguidos (16x16 total): 1º tile tem o fragmento 8x8, os outros 3 ficam transparentes (0)
-static const u32 tileEstilhaco = {
+static const u32 tileEstilhaco[32] = {
     0x00111000, 0x01223100, 0x12332210, 0x13223310,
     0x01232100, 0x00121000, 0x00010000, 0x00000000,
     0,0,0,0,0,0,0,0,
