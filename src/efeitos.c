@@ -83,7 +83,7 @@ void atualizarSomDanoPSG(void) {
 #define SET_ROW(arr, i, val) (*(arr + (i)) = (val))
 #define GET_ROW(arr, i) (*(arr + (i)))
 
-// Extrai 1 tile real (8x8) do sprite do inimigo e recorta em formato de estilhaço sólido
+// Extrai 1 tile real (8x8) mais preenchido do sprite do inimigo e recorta em formato de estilhaço sólido
 static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
@@ -112,41 +112,28 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
     SET_ROW(mascara, 6, 0x000F0000);
     SET_ROW(mascara, 7, 0x00000000);
 
-    const TileSet* ts = spriteDef->animations[0]->frames[0]->tileset;
-
-    // N64: escolhe automaticamente o tile 8x8 mais preenchido da carcaça do controle
-    if (spriteDef == &spr_n64) {
-        u16 melhorTile = 0;
-        u8 maxPixels = 0;
-        for (u16 t = 0; t < ts->numTile; t++) {
-            u8 count = 0;
-            for (u8 l = 0; l < 8; l++) {
-                u32 row = ts->tiles[t * 8 + l];
-                for (u8 s = 0; s < 32; s += 4) {
-                    u8 px = (row >> s) & 0xF;
-                    if (px != 0 && px != 15) count++;
-                }
-            }
-            if (count > maxPixels) {
-                maxPixels = count;
-                melhorTile = t;
-            }
-        }
-
-        const u32* src = &ts->tiles[melhorTile * 8];
+    // Escolhe automaticamente o tile 8x8 mais sólido e preenchido do inimigo (N64, Aranha ou Disjuntor)
+    const TileSet* ts = (*(spriteDef->animations))->frames[0]->tileset;
+    u16 melhorTile = 0;
+    u8 maxPixels = 0;
+    for (u16 t = 0; t < ts->numTile; t++) {
+        u8 count = 0;
         for (u8 l = 0; l < 8; l++) {
-            SET_ROW(tiles, l, GET_ROW(src, l) & GET_ROW(mascara, l));
+            u32 row = *(ts->tiles + t * 8 + l);
+            for (u8 s = 0; s < 32; s += 4) {
+                u8 px = (row >> s) & 0xF;
+                if (px != 0 && px != 15) count++;
+            }
         }
-        VDP_loadTileData(tiles, tileBase, 4, CPU);
-        return;
+        if (count > maxPixels) {
+            maxPixels = count;
+            melhorTile = t;
+        }
     }
 
-    // Aranha e Disjuntor: recorta o centro real sem buracos transparentes
-    u16 idxCentro = ts->numTile / 2;
-    const u32* dadosReais = &ts->tiles[idxCentro * 8];
-
-    for (u8 linha = 0; linha < 8; linha++) {
-        SET_ROW(tiles, linha, GET_ROW(dadosReais, linha) & GET_ROW(mascara, linha));
+    const u32* src = ts->tiles + melhorTile * 8;
+    for (u8 l = 0; l < 8; l++) {
+        SET_ROW(tiles, l, GET_ROW(src, l) & GET_ROW(mascara, l));
     }
 
     VDP_loadTileData(tiles, tileBase, 4, CPU);
