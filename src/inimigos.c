@@ -149,7 +149,7 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
             }
         }
 
-        // Controle independente para o Disjuntor reaparecer em 2 segundos (120 frames)
+        // Controle independente para o Disjuntor reaparecer em 3 segundos (180 frames)
         u8 ativosDisj = 0;
         for (u8 i = 0; i < MAX_DISJUNTOR; i++) if (disjuntor[i].ativo) ativosDisj++;
 
@@ -160,7 +160,7 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
                 for (u8 i = 0; i < MAX_DISJUNTOR; i++) {
                     if (!disjuntor[i].ativo) {
                         spawnDisjuntor(&disjuntor[i], player->x);
-                        timerRespawnDisjuntor = 120;
+                        timerRespawnDisjuntor = 180;
                         break;
                     }
                 }
