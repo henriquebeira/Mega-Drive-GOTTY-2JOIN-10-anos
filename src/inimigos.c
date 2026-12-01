@@ -77,7 +77,7 @@ void spawnPneu(Inimigo* pneu) {
 static u16 timerOnda = 0;
 
 void inicializarInimigos(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[], Inimigo* pneu, Tiro tirosInimigo[]) {
-    timerOnda = 55;
+    timerOnda = 30;
 
     for (u8 i = 0; i < MAX_N64; i++) {
         n64[i].sprite = SPR_addSprite(&spr_n64, 0, -40, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
@@ -130,7 +130,7 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
         if (timerOnda > 0) {
             timerOnda--;
         } else {
-            timerOnda = 55;
+            timerOnda = 30;
             u8 ativosN64 = 0, ativosAranha = 0, ativosDisj = 0;
             for (u8 i = 0; i < MAX_N64; i++) if (n64[i].ativo) ativosN64++;
             for (u8 i = 0; i < MAX_ARANHA; i++) if (aranha[i].ativo) ativosAranha++;
