@@ -92,11 +92,11 @@ void executarTelaTutorial(void) {
     VDP_setTextPalette(PAL0);
     PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFCC00));
 
-    VDP_drawText("N64:       1t = 1 pt  ", 16, 17);
-    VDP_drawText("Aranha:    2t = 2 pts ", 16, 18);
-    VDP_drawText("Disjuntor: 3t = 3 pts ", 16, 19);
-    VDP_drawText("Pneu:      1t = 4 pts ", 16, 20);
-    VDP_drawText("2X: dobra os pontos   ", 16, 21);
+    VDP_drawText("N64:   1 tiro = 1 ponto", 16, 17);
+    VDP_drawText("Aranha:    2t = 2 pts  ", 16, 18);
+    VDP_drawText("Disjuntor: 3t = 3 pts  ", 16, 19);
+    VDP_drawText("Pneu:      1t = 4 pts  ", 16, 20);
+    VDP_drawText("2X: dobra os pontos    ", 16, 21);
 
     // Aguarda soltar START sem reiniciar a música
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
