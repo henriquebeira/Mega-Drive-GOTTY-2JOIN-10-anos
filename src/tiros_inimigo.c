@@ -64,8 +64,8 @@ void atualizarTirosInimigo(Tiro tirosInimigo[], Player* player) {
             } else {
                 SPR_setPosition(tirosInimigo[i].sprite, tirosInimigo[i].x, tirosInimigo[i].y);
                 if (player->timerPiscaDano == 0 &&
-                    tirosInimigo[i].x + 12 > player->x + 8 && tirosInimigo[i].x + 4 < player->x + 24 &&
-                    tirosInimigo[i].y + 12 > player->y + 8 && tirosInimigo[i].y + 4 < player->y + 32) {
+                    tirosInimigo[i].x + 12 > player->x + 10 && tirosInimigo[i].x + 4 < player->x + 22 &&
+                    tirosInimigo[i].y + 12 > player->y + 10 && tirosInimigo[i].y + 4 < player->y + 30) {
                     tirosInimigo[i].ativo = FALSE;
                     SPR_setVisibility(tirosInimigo[i].sprite, HIDDEN);
                     player->timerPiscaDano = 60;
