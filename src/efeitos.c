@@ -100,14 +100,14 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         return;
     }
 
-    // N64 (PAL3): pedaço sólido cinza-chumbo, cinza-claro e detalhe vermelho do controle
+    // N64 (PAL3): tons claros e médios da carcaça do controle com borda escura
     if (spriteDef == &spr_n64) {
         tiles[0] = 0x00FFF000;
-        tiles[1] = 0x0F222F00;
-        tiles[2] = 0xF23322F0;
-        tiles[3] = 0xF23422F0;
-        tiles[4] = 0x0F222F00;
-        tiles[5] = 0x00F2F000;
+        tiles[1] = 0x0F777F00;
+        tiles[2] = 0xF78877F0;
+        tiles[3] = 0xF78977F0;
+        tiles[4] = 0x0F777F00;
+        tiles[5] = 0x00F7F000;
         tiles[6] = 0x000F0000;
         tiles[7] = 0x00000000;
         VDP_loadTileData(tiles, tileBase, 4, CPU);
