@@ -46,7 +46,7 @@ void spawnDisjuntor(Inimigo* disjuntor, s16 playerX) {
     disjuntor->x = playerX;
     if (disjuntor->x < 0) disjuntor->x = 0;
     if (disjuntor->x > 272) disjuntor->x = 272;
-    disjuntor->y = 129;
+    disjuntor->y = 121;
     disjuntor->vx = 0;
     disjuntor->vy = 0;
     disjuntor->ativo = TRUE;
