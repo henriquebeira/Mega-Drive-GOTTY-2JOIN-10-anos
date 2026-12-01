@@ -117,7 +117,7 @@ void atualizarBarraCombo(Player* p) {
     }
 
     if (p->multiplicador >= 2) {
-        SPR_setPalette(p->spriteMult, (p->multiplicador == 7) ? PAL2 : PAL3);
+        SPR_setPalette(p->spriteMult, PAL3);
         SPR_setAnim(p->spriteMult, p->multiplicador - 2);
         SPR_setVisibility(p->spriteMult, VISIBLE);
     } else {
