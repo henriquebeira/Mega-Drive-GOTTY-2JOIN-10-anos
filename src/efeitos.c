@@ -123,7 +123,7 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
     if (spriteDef == &spr_aranha) {
         cBorda = 14; cMeio = 12; cCentro = 10;
     } else if (spriteDef == &spr_n64) {
-        cBorda = 15; cMeio = 8; cCentro = 11;
+        cBorda = 15; cMeio = 2; cCentro = 4;
     } else if (spriteDef == &spr_disjuntor) {
         cBorda = 15; cMeio = 5; cCentro = 9;
     } else if (spriteDef == &spr_pneu) {
