@@ -100,22 +100,32 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         return;
     }
 
-    // N64 (PAL3): lê os índices reais do cinza-lilás da carcaça do controle e preenche o estilhaço
+    // N64 (PAL3): conta qual índice de cor aparece mais vezes na carcaça do controle
     if (spriteDef == &spr_n64) {
         const TileSet* ts = spriteDef->animations[0]->frames[0]->tileset;
-        u8 corPrincipal = 10;
+        u16 contagem[16];
+        memset(contagem, 0, sizeof(contagem));
+
         for (u16 t = 0; t < ts->numTile * 8; t++) {
             u32 linha = ts->tiles[t];
             for (u8 shift = 0; shift < 32; shift += 4) {
                 u8 px = (linha >> shift) & 0xF;
                 if (px != 0 && px != 15 && px != 1) {
-                    corPrincipal = px;
-                    break;
+                    contagem[px]++;
                 }
             }
-            if (corPrincipal != 10) break;
         }
-        u32 c = corPrincipal;
+
+        u8 corDominante = 10;
+        u16 maior = 0;
+        for (u8 idx = 2; idx < 15; idx++) {
+            if (contagem[idx] > maior) {
+                maior = contagem[idx];
+                corDominante = idx;
+            }
+        }
+
+        u32 c = corDominante;
         tiles[0] = 0x00FFF000;
         tiles[1] = 0x0F000F00 | (c<<20) | (c<<16) | (c<<12);
         tiles[2] = 0xF00000F0 | (c<<24) | (c<<20) | (c<<16) | (c<<12) | (c<<8);
