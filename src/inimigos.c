@@ -75,9 +75,11 @@ void spawnPneu(Inimigo* pneu) {
 }
 
 static u16 timerOnda = 0;
+static u16 timerRespawnDisjuntor = 0;
 
 void inicializarInimigos(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[], Inimigo* pneu, Tiro tirosInimigo[]) {
     timerOnda = 30;
+    timerRespawnDisjuntor = 0;
 
     for (u8 i = 0; i < MAX_N64; i++) {
         n64[i].sprite = SPR_addSprite(&spr_n64, 0, -40, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
@@ -131,10 +133,9 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
             timerOnda--;
         } else {
             timerOnda = 30;
-            u8 ativosN64 = 0, ativosAranha = 0, ativosDisj = 0;
+            u8 ativosN64 = 0, ativosAranha = 0;
             for (u8 i = 0; i < MAX_N64; i++) if (n64[i].ativo) ativosN64++;
             for (u8 i = 0; i < MAX_ARANHA; i++) if (aranha[i].ativo) ativosAranha++;
-            for (u8 i = 0; i < MAX_DISJUNTOR; i++) if (disjuntor[i].ativo) ativosDisj++;
 
             if (ativosN64 < limN64) {
                 for (u8 i = 0; i < MAX_N64; i++) {
@@ -146,9 +147,22 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
                     if (!aranha[i].ativo) { spawnAranha(&aranha[i]); break; }
                 }
             }
-            if (ativosDisj < limDisjuntor) {
+        }
+
+        // Controle independente para o Disjuntor reaparecer em 2 segundos (120 frames)
+        u8 ativosDisj = 0;
+        for (u8 i = 0; i < MAX_DISJUNTOR; i++) if (disjuntor[i].ativo) ativosDisj++;
+
+        if (ativosDisj < limDisjuntor) {
+            if (timerRespawnDisjuntor > 0) {
+                timerRespawnDisjuntor--;
+            } else {
                 for (u8 i = 0; i < MAX_DISJUNTOR; i++) {
-                    if (!disjuntor[i].ativo) { spawnDisjuntor(&disjuntor[i], player->x); break; }
+                    if (!disjuntor[i].ativo) {
+                        spawnDisjuntor(&disjuntor[i], player->x);
+                        timerRespawnDisjuntor = 120;
+                        break;
+                    }
                 }
             }
         }
