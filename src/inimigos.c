@@ -6,7 +6,7 @@ void spawnN64(Inimigo* n64) {
     n64->altura = 24;
     n64->hp = 1;
     n64->x = 16 + (random() % 265);
-    n64->y = 28 + (random() % 60);
+    n64->y = 28 + (random() % 52);
     n64->baseX = n64->x;
     n64->baseY = n64->y;
     n64->vx = 0;
@@ -25,7 +25,7 @@ void spawnAranha(Inimigo* aranha) {
     aranha->altura = 32;
     aranha->hp = 2;
     aranha->x = 32 + (random() % 225);
-    aranha->y = 20 + (random() % 69);
+    aranha->y = 20 + (random() % 61);
     aranha->baseX = aranha->x;
     aranha->baseY = aranha->y;
     aranha->vx = 1;
