@@ -85,8 +85,8 @@ int main(bool hard)
 
                     // Ao atingir 50 2JOIN, troca o cenário para o novo salão (bg_gameplay2)
                     if (edicao == 50) {
-                        PAL_setPalette(PAL0, bg_gameplay2.palette->data, DMA);
-                        VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, DMA);
+                        VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+                        PAL_setPalette(PAL0, bg_gameplay2.palette->data, CPU);
                     }
                 }
             }
