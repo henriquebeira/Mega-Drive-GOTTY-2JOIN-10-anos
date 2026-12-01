@@ -18,7 +18,7 @@ void inicializarPlayer(Player* p, Tiro tiros[]) {
 
     p->multiplicador = 1;
     p->killsNoNivel = 0;
-    p->metaProximoNivel = 4;
+    p->metaProximoNivel = 3;
     p->spriteMult = SPR_addSprite(&spr_mult, 288, 36, TILE_ATTR(PAL3, FALSE, FALSE, FALSE));
     SPR_setVisibility(p->spriteMult, HIDDEN);
 
