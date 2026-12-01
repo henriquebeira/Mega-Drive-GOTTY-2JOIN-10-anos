@@ -100,14 +100,28 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         return;
     }
 
-    // N64 (PAL3): tons claros e médios da carcaça do controle com borda escura
+    // N64 (PAL3): lê os índices reais do cinza-lilás da carcaça do controle e preenche o estilhaço
     if (spriteDef == &spr_n64) {
+        const TileSet* ts = spriteDef->animations[0]->frames[0]->tileset;
+        u8 corPrincipal = 10;
+        for (u16 t = 0; t < ts->numTile * 8; t++) {
+            u32 linha = ts->tiles[t];
+            for (u8 shift = 0; shift < 32; shift += 4) {
+                u8 px = (linha >> shift) & 0xF;
+                if (px != 0 && px != 15 && px != 1) {
+                    corPrincipal = px;
+                    break;
+                }
+            }
+            if (corPrincipal != 10) break;
+        }
+        u32 c = corPrincipal;
         tiles[0] = 0x00FFF000;
-        tiles[1] = 0x0F777F00;
-        tiles[2] = 0xF78877F0;
-        tiles[3] = 0xF78977F0;
-        tiles[4] = 0x0F777F00;
-        tiles[5] = 0x00F7F000;
+        tiles[1] = 0x0F000F00 | (c<<20) | (c<<16) | (c<<12);
+        tiles[2] = 0xF00000F0 | (c<<24) | (c<<20) | (c<<16) | (c<<12) | (c<<8);
+        tiles[3] = 0xF00000F0 | (c<<24) | (c<<20) | (c<<16) | (c<<12) | (c<<8);
+        tiles[4] = 0x0F000F00 | (c<<20) | (c<<16) | (c<<12);
+        tiles[5] = 0x00F0F000 | (c<<16);
         tiles[6] = 0x000F0000;
         tiles[7] = 0x00000000;
         VDP_loadTileData(tiles, tileBase, 4, CPU);
