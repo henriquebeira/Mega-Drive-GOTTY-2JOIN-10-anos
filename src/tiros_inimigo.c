@@ -42,10 +42,6 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
 
                 tirosInimigo[i].vx = (dx * velocidade) / dist;
                 tirosInimigo[i].vy = (dy * velocidade) / dist;
-
-                if (tirosInimigo[i].vx == 0 && abs(dx) > 24) {
-                    tirosInimigo[i].vx = (dx > 0) ? 1 : -1;
-                }
                 if (tirosInimigo[i].vy < 1) tirosInimigo[i].vy = 1;
             }
 
