@@ -104,7 +104,7 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         return;
     }
 
-    u32 mascara;
+    u32 mascara[8];
     SET_ROW(mascara, 0, 0x00FFF000);
     SET_ROW(mascara, 1, 0x0FFFFF00);
     SET_ROW(mascara, 2, 0xFFFFFFF0);
@@ -114,7 +114,7 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
     SET_ROW(mascara, 6, 0x000F0000);
     SET_ROW(mascara, 7, 0x00000000);
 
-    const TileSet* ts = (*(spriteDef->animations))->frames->tileset;
+    const TileSet* ts = (*((*(spriteDef->animations))->frames))->tileset;
     u16 melhorTile = 0;
     u8 maxPixels = 0;
     for (u16 t = 0; t < ts->numTile; t++) {
