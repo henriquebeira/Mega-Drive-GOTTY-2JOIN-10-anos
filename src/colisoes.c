@@ -93,37 +93,37 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
         }
     }
 
-    // Colisão direta do corpo do jogador com os inimigos
+    // Colisão direta do corpo do jogador com os inimigos (hitbox reduzida: 12x20 px)
     if (p->timerPiscaDano == 0) {
         bool tomouDano = FALSE;
 
         for (u8 j = 0; j < MAX_N64; j++) {
             if (n64[j].ativo &&
-                p->x + 24 > n64[j].x && p->x + 8 < n64[j].x + n64[j].largura &&
-                p->y + 32 > n64[j].y && p->y + 8 < n64[j].y + n64[j].altura) {
+                p->x + 22 > n64[j].x && p->x + 10 < n64[j].x + n64[j].largura &&
+                p->y + 30 > n64[j].y && p->y + 10 < n64[j].y + n64[j].altura) {
                 tomouDano = TRUE;
             }
         }
 
         for (u8 j = 0; j < MAX_ARANHA; j++) {
             if (aranha[j].ativo &&
-                p->x + 24 > aranha[j].x && p->x + 8 < aranha[j].x + aranha[j].largura &&
-                p->y + 32 > aranha[j].y && p->y + 8 < aranha[j].y + aranha[j].altura) {
+                p->x + 22 > aranha[j].x && p->x + 10 < aranha[j].x + aranha[j].largura &&
+                p->y + 30 > aranha[j].y && p->y + 10 < aranha[j].y + aranha[j].altura) {
                 tomouDano = TRUE;
             }
         }
 
         for (u8 j = 0; j < MAX_DISJUNTOR; j++) {
             if (disjuntor[j].ativo &&
-                p->x + 24 > disjuntor[j].x && p->x + 8 < disjuntor[j].x + disjuntor[j].largura &&
-                p->y + 32 > disjuntor[j].y && p->y + 8 < disjuntor[j].y + disjuntor[j].altura) {
+                p->x + 22 > disjuntor[j].x && p->x + 10 < disjuntor[j].x + disjuntor[j].largura &&
+                p->y + 30 > disjuntor[j].y && p->y + 10 < disjuntor[j].y + disjuntor[j].altura) {
                 tomouDano = TRUE;
             }
         }
 
         if (pneu->ativo &&
-            p->x + 24 > pneu->x && p->x + 8 < pneu->x + pneu->largura &&
-            p->y + 32 > pneu->y && p->y + 8 < pneu->y + pneu->altura) {
+            p->x + 22 > pneu->x && p->x + 10 < pneu->x + pneu->largura &&
+            p->y + 30 > pneu->y && p->y + 10 < pneu->y + pneu->altura) {
             tomouDano = TRUE;
         }
 
