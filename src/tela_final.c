@@ -33,7 +33,7 @@ void executarTelaFinal(u32 pontos) {
     sprintf(txtScore, "%04lu", pontos);
     sprintf(txtHiScore, "%04lu", hiScore);
 
-    VDP_drawText("SCORE!",     25, 17);
+    VDP_drawText("Score!",     25, 17);
     VDP_drawText(txtScore,   26, 18);
 
     VDP_drawText("Hi-Score",   24, 21);
