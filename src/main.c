@@ -24,7 +24,7 @@ int main(bool hard)
         PAL_setPalette(PAL0, bg_gameplay.palette->data, CPU);
         VDP_setBackgroundColor(0);
         VDP_drawImageEx(BG_B, &bg_gameplay, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-        SPR_initEx(280);
+        SPR_initEx(180);
 
         Inimigo n64[MAX_N64];
         Inimigo aranha[MAX_ARANHA];
@@ -85,8 +85,9 @@ int main(bool hard)
 
                     // Ao atingir 50 2JOIN, troca o cenário para o novo salão (bg_gameplay2)
                     if (edicao == 50) {
-                        VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+                        VDP_clearPlane(BG_B, TRUE);
                         PAL_setPalette(PAL0, bg_gameplay2.palette->data, CPU);
+                        VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
                     }
                 }
             }
