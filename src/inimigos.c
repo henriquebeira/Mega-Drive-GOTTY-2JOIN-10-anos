@@ -24,12 +24,12 @@ void spawnAranha(Inimigo* aranha) {
     aranha->largura = 32;
     aranha->altura = 32;
     aranha->hp = 2;
-aranha->x = 32 + (random() % 225);
-aranha->y = 28 + (random() % 69);
-aranha->baseX = aranha->x;
-aranha->baseY = aranha->y;
-aranha->vx = 1;
-aranha->vy = 0;
+    aranha->x = 32 + (random() % 225);
+    aranha->y = 28 + (random() % 69);
+    aranha->baseX = aranha->x;
+    aranha->baseY = aranha->y;
+    aranha->vx = 1;
+    aranha->vy = 0;
     aranha->ativo = TRUE;
     aranha->timerTiro = 75;
     aranha->timerPisca = 0;
@@ -64,60 +64,14 @@ void spawnPneu(Inimigo* pneu) {
     pneu->hp = 1;
     pneu->x = 320;
     pneu->y = 198;
-    pneu->vx = -1; // Travessia horizontal mais lenta (1px por frame)
-    pneu->vy = -4; // Impulso inicial mais suave
+    pneu->vx = -1;
+    pneu->vy = -4;
     pneu->ativo = TRUE;
     pneu->timerTiro = 0;
     pneu->timerPisca = 0;
 
     SPR_setPosition(pneu->sprite, pneu->x, pneu->y);
     SPR_setVisibility(pneu->sprite, VISIBLE);
-}
-
-static void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16 playerY) {
-    for (u8 i = 0; i < MAX_TIROS_INIMIGO; i++) {
-        if (!tirosInimigo[i].ativo) {
-            tirosInimigo[i].ativo = TRUE;
-
-            // Todos os tiros inimigos usam a animação 0 (laranja/fogo) apontando para baixo
-            SPR_setAnim(tirosInimigo[i].sprite, 0);
-            SPR_setVFlip(tirosInimigo[i].sprite, TRUE);
-
-            if (inimigo->tipo == TIPO_N64) {
-                SPR_setHFlip(tirosInimigo[i].sprite, FALSE);
-                tirosInimigo[i].x = inimigo->x + 4;
-                tirosInimigo[i].y = inimigo->y + 20;
-                tirosInimigo[i].vx = 0;
-                tirosInimigo[i].vy = 3;
-            } else {
-                tirosInimigo[i].x = inimigo->x + 8;
-                tirosInimigo[i].y = inimigo->y + 24;
-
-                s16 centroAlvoX = playerX + 24;
-                s16 centroAlvoY = playerY + 24;
-                s16 centroTiroX = tirosInimigo[i].x + 8;
-                s16 centroTiroY = tirosInimigo[i].y + 8;
-
-                s16 dx = centroAlvoX - centroTiroX;
-                s16 dy = centroAlvoY - centroTiroY;
-                if (dy < 16) dy = 16;
-
-                s16 dist = abs(dx) + abs(dy);
-                s16 velocidade = 3;
-
-                tirosInimigo[i].vx = (dx * velocidade) / dist;
-                tirosInimigo[i].vy = (dy * velocidade) / dist;
-                if (tirosInimigo[i].vy < 1) tirosInimigo[i].vy = 1;
-
-                // Inclina visualmente conforme o lado do disparo diagonal
-                SPR_setHFlip(tirosInimigo[i].sprite, (tirosInimigo[i].vx < 0));
-            }
-
-            SPR_setPosition(tirosInimigo[i].sprite, tirosInimigo[i].x, tirosInimigo[i].y);
-            SPR_setVisibility(tirosInimigo[i].sprite, VISIBLE);
-            break;
-        }
-    }
 }
 
 static u16 timerOnda = 0;
@@ -148,21 +102,16 @@ void inicializarInimigos(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[], I
 
     pneu->sprite = SPR_addSprite(&spr_pneu, 0, -40, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
     pneu->ativo = FALSE;
-    pneu->timerRespawn = 600; // 10 segundos para o primeiro Pneu
+    pneu->timerRespawn = 600;
     SPR_setVisibility(pneu->sprite, HIDDEN);
 
-    for (u8 i = 0; i < MAX_TIROS_INIMIGO; i++) {
-        tirosInimigo[i].sprite = SPR_addSprite(&spr_tiros, 0, -16, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
-        tirosInimigo[i].ativo = FALSE;
-        SPR_setVisibility(tirosInimigo[i].sprite, HIDDEN);
-    }
+    inicializarTirosInimigo(tirosInimigo);
 
     // Começa com 1 N64 na tela (0..15s)
     spawnN64(&n64[0]);
 }
 
 void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[], Inimigo* pneu, Tiro tirosInimigo[], Player* player, u16 edicao) {
-    // Define limites simultâneos por onda (1 a menos que no Construct 3)
     u8 limN64 = 1;
     u8 limAranha = 0;
     u8 limDisjuntor = 0;
@@ -177,7 +126,6 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
         limN64 = 1; limAranha = 1; limDisjuntor = 0;
     }
 
-    // A cada 1,5s (90 frames), cria 1 inimigo faltante até atingir o limite da onda (enquanto edicao < 98)
     if (edicao < 98) {
         if (timerOnda > 0) {
             timerOnda--;
@@ -274,7 +222,6 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
             pneu->vx = -2;
         }
 
-        // Quica exatamente na linha dos pés do jogador (y >= 190)
         if (pneu->y >= 190) {
             pneu->y = 190;
             pneu->vy = -7;
@@ -293,26 +240,5 @@ void atualizarInimigosETiros(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[
     }
 
     // 5. Atualiza os tiros dos inimigos
-    for (u8 i = 0; i < MAX_TIROS_INIMIGO; i++) {
-        if (tirosInimigo[i].ativo) {
-            tirosInimigo[i].x += tirosInimigo[i].vx;
-            tirosInimigo[i].y += tirosInimigo[i].vy;
-
-            if (tirosInimigo[i].x < -16 || tirosInimigo[i].x > 320 || tirosInimigo[i].y < -16 || tirosInimigo[i].y > 224) {
-                tirosInimigo[i].ativo = FALSE;
-                SPR_setVisibility(tirosInimigo[i].sprite, HIDDEN);
-            } else {
-                SPR_setPosition(tirosInimigo[i].sprite, tirosInimigo[i].x, tirosInimigo[i].y);
-                if (player->timerPiscaDano == 0 &&
-                    tirosInimigo[i].x + 12 > player->x + 8 && tirosInimigo[i].x + 4 < player->x + 24 &&
-                    tirosInimigo[i].y + 12 > player->y + 8 && tirosInimigo[i].y + 4 < player->y + 32) {
-                    tirosInimigo[i].ativo = FALSE;
-                    SPR_setVisibility(tirosInimigo[i].sprite, HIDDEN);
-                    player->timerPiscaDano = 60;
-                    tocarSomDanoPSG();
-                    resetarCombo(player);
-                }
-            }
-        }
-    }
+    atualizarTirosInimigo(tirosInimigo, player);
 }
