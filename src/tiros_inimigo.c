@@ -12,18 +12,17 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
     for (u8 i = 0; i < MAX_TIROS_INIMIGO; i++) {
         if (!tirosInimigo[i].ativo) {
             tirosInimigo[i].ativo = TRUE;
-
-            // Usa o sprite original de bola da Aranha (anim 2) tanto para N64 quanto para Aranha
-            SPR_setAnim(tirosInimigo[i].sprite, 2);
             SPR_setVFlip(tirosInimigo[i].sprite, FALSE);
             SPR_setHFlip(tirosInimigo[i].sprite, FALSE);
 
             if (inimigo->tipo == TIPO_N64) {
+                SPR_setAnim(tirosInimigo[i].sprite, 1);
                 tirosInimigo[i].x = inimigo->x + 4;
                 tirosInimigo[i].y = inimigo->y + 20;
                 tirosInimigo[i].vx = 0;
                 tirosInimigo[i].vy = 3;
             } else {
+                SPR_setAnim(tirosInimigo[i].sprite, 2);
                 tirosInimigo[i].x = inimigo->x + 8;
                 tirosInimigo[i].y = inimigo->y + 24;
 
