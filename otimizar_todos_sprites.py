@@ -66,12 +66,11 @@ def gerar_paleta_16(lista_arrays):
 
     while len(paleta_16) < 14:
         paleta_16.append((0, 0, 0))
-    paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite (nunca muda com o texto)
-    paleta_16.append((255, 255, 255))  # Índice 15: reservado apenas para textos do HUD e créditos
+    paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite
+    paleta_16.append((255, 255, 255))  # Índice 15: reservado para o texto
     return paleta_16
 
 def salvar_indexado(arr, paleta_16, caminho_saida):
-    # Usa apenas os índices 1..14 para que o índice 15 fique exclusivo para o texto
     pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
     h, w, _ = arr.shape
     idx = np.zeros((h, w), dtype=np.uint8)
@@ -110,11 +109,11 @@ def otimizar_cenario(caminho):
     eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
     if "titulo_01" in caminho:
-        # Paleta dedicada para titulo_01: trava o mesmo roxo profundo (36, 0, 72) da tela_final
+        # Paleta dedicada para titulo_01 com o mesmo roxo azulado (36, 0, 108) da segunda captura
         paleta_16 = [
             (0, 0, 0),       # 0: preto
-            (36, 0, 72),     # 1: roxo profundo idêntico ao da tela_final
-            (36, 0, 108),    # 2: roxo/azul de sombra
+            (36, 0, 108),    # 1: roxo azulado vibrante (destaca contorno e luva)
+            (36, 0, 72),     # 2: roxo escuro sombra
             (0, 36, 108),    # 3: azul escuro 3D
             (0, 72, 180),    # 4: azul médio 3D
             (36, 108, 216),  # 5: azul claro brilho
@@ -135,7 +134,7 @@ def otimizar_cenario(caminho):
         dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
         idx = (np.argmin(dists, axis=1) + 1).reshape(arr_orig.shape[:2]).astype(np.uint8)
     elif eh_arte_chapada:
-        # tela_final: FASTOCTREE preserva o boné vermelho e o roxo profundo
+        # tela_final: FASTOCTREE com o mesmo fundo roxo azulado (36, 0, 108)
         quant = img.quantize(colors=14, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
         pal_bruta = quant.getpalette() or []
         num_cores = min(14, len(pal_bruta) // 3)
@@ -146,7 +145,7 @@ def otimizar_cenario(caminho):
             g = alinhar_megadrive(pal_bruta[i * 3 + 1])
             b = alinhar_megadrive(pal_bruta[i * 3 + 2])
             if b > r and r <= 72 and g <= 36:
-                r, g, b = 36, 0, 72
+                r, g, b = 36, 0, 108
             paleta_16.append((r, g, b))
         while len(paleta_16) < 15:
             paleta_16.append((0, 0, 0))
@@ -158,7 +157,7 @@ def otimizar_cenario(caminho):
         dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
         idx = (np.argmin(dists, axis=1) + 1).reshape(arr_orig.shape[:2]).astype(np.uint8)
     else:
-        # Fotos do galpão: leve contraste + dithering suave para degradê das luzes
+        # Fotos do galpão: leve contraste + dithering suave
         arr = np.array(img, dtype=np.float32)
         arr = np.clip((arr - 128.0) * 1.06 + 128.0, 0, 255).astype(np.uint8)
         img_proc = Image.fromarray(arr, "RGB")
