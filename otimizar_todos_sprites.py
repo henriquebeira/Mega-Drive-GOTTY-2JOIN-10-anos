@@ -108,10 +108,10 @@ def otimizar_cenario(caminho):
     eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
     if "titulo_01" in caminho:
-        # Paleta dedicada para titulo_01: roxo profundo + tons exatos do logo
+        # Paleta dedicada para titulo_01: trava o mesmo roxo profundo (36, 0, 72) da tela_final
         paleta_16 = [
             (0, 0, 0),       # 0: preto
-            (36, 0, 72),     # 1: roxo profundo do fundo
+            (36, 0, 72),     # 1: roxo profundo idêntico ao da tela_final
             (36, 0, 108),    # 2: roxo/azul de sombra
             (0, 36, 108),    # 3: azul escuro 3D
             (0, 72, 180),    # 4: azul médio 3D
@@ -120,11 +120,11 @@ def otimizar_cenario(caminho):
             (252, 144, 0),   # 7: laranja principal
             (252, 180, 0),   # 8: amarelo ouro
             (252, 216, 36),  # 9: amarelo claro topo
-            (72, 36, 108),   # 10: roxo médio transição
-            (108, 72, 144),  # 11: lilás borda
+            (0, 0, 36),      # 10: azul quase preto
+            (0, 36, 72),     # 11: azul sombra profunda
             (144, 144, 180), # 12: cinza azulado
             (216, 216, 216), # 13: branco suave
-            (0, 0, 36),      # 14: azul quase preto
+            (252, 252, 216), # 14: brilho claro
             (255, 255, 255)  # 15: branco puro
         ]
         arr_orig = np.array(img, dtype=np.int32)
