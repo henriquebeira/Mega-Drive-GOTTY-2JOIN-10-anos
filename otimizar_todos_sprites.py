@@ -2,6 +2,9 @@ import os
 from PIL import Image
 import numpy as np
 
+def alinhar_megadrive(v):
+    return int(round(v / 36.0) * 36)
+
 def limpar_fundo_e_realcar(img, modo_pneu=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
@@ -12,7 +15,6 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
     fundo = fundo_alpha | fundo_verde | fundo_magenta
 
     if modo_pneu:
-        # Remove qualquer pixel claro/branco que encoste no fundo transparente (até 3px de borda)
         claro = (r > 130) & (g > 130) & (b > 130)
         for _ in range(3):
             vizinho_fundo = (
@@ -27,7 +29,6 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
     fg = ~fundo
     if np.any(fg):
         if modo_pneu:
-            # Converte toda a borracha do Pneu para tons profundos de preto e chumbo
             lum = 0.299 * arr[fg, 0] + 0.587 * arr[fg, 1] + 0.114 * arr[fg, 2]
             arr[fg, 0] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
             arr[fg, 1] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
@@ -39,9 +40,6 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
             rgb[lum < 50] = np.clip(rgb[lum < 50] * 0.70, 0, 255)
             arr[fg] = rgb.astype(np.uint8)
     return arr
-
-def alinhar_megadrive(v):
-    return int(round(v / 36.0) * 36)
 
 def gerar_paleta_16(lista_arrays):
     fgs = []
@@ -101,14 +99,58 @@ def otimizar_grupo(arquivos):
     pal = gerar_paleta_16(arrays)
     for f, arr in zip(existentes, arrays):
         salvar_indexado(arr, pal, f)
-        print(f"Otimizado: {f}")
+        print(f"Sprite otimizado: {f}")
+
+def otimizar_cenario(caminho):
+    if not os.path.exists(caminho):
+        return
+    img = Image.open(caminho).convert("RGB")
+    arr = np.array(img, dtype=np.float32)
+    # Leve reforço de contraste antes de quantizar para 16 cores com dithering suave
+    arr = np.clip((arr - 128.0) * 1.08 + 128.0, 0, 255).astype(np.uint8)
+    img_proc = Image.fromarray(arr, "RGB")
+
+    # Quantiza para 15 cores + índice 0 preto puro, com Floyd-Steinberg dithering
+    quant = img_proc.quantize(colors=15, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+    pal_bruta = quant.getpalette() or []
+    num_cores = min(15, len(pal_bruta) // 3)
+
+    paleta_16 = [(0, 0, 0)]
+    for i in range(num_cores):
+        r = alinhar_megadrive(pal_bruta[i * 3])
+        g = alinhar_megadrive(pal_bruta[i * 3 + 1])
+        b = alinhar_megadrive(pal_bruta[i * 3 + 2])
+        paleta_16.append((r, g, b))
+    while len(paleta_16) < 16:
+        paleta_16.append((0, 0, 0))
+
+    idx = np.array(quant, dtype=np.uint8) + 1
+    out = Image.fromarray(idx, mode="P")
+    flat = []
+    for c in paleta_16:
+        flat.extend(c)
+    flat.extend([0] * (768 - len(flat)))
+    out.putpalette(flat)
+    out.save(caminho, optimize=True)
+    print(f"Cenário otimizado: {caminho}")
 
 if __name__ == "__main__":
-    # 1. PAL1: Narebinha, tiros e Pneu (PAL1 não muda na linha 164 do Toasty)
+    # 1. PAL1: Narebinha, tiros e Pneu
     otimizar_grupo(["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"])
 
     # 2. PAL2: Aranha e tiros da Aranha
     otimizar_grupo(["res/Aranha_32x32.png", "res/tiros.png"])
 
-    # 3. PAL3: N64 e Disjuntor
+    # 3. PAL3: N64, Disjuntor, Multiplicadores e Toasty
     otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png"])
+    otimizar_grupo(["res/multiplicadores.png"])
+    otimizar_grupo(["res/toasty.png"])
+
+    # 4. Cenários e telas estáticas (PAL0)
+    for tela in [
+        "res/titulo_01.png",
+        "res/bg_gameplay.png",
+        "res/bg_gameplay2.png",
+        "res/tela_final.png"
+    ]:
+        otimizar_cenario(tela)
