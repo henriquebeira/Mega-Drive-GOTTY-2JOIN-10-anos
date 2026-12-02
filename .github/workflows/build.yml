@@ -12,17 +12,18 @@ jobs:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Converter imagens para formato do Mega Drive
+      - name: Otimizar sprites originais para Mega Drive
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
-          for img in res/*.png; do
-            convert "$img" -background magenta -alpha remove -alpha off -colors 16 -type Palette PNG8:"$img"
-          done
-
-      - name: Otimizar sprites para Mega Drive
-        run: |
-          sudo apt-get install -y python3-pil python3-numpy
+          sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy imagemagick
           python3 otimizar_todos_sprites.py
+
+      - name: Converter apenas os cenários e telas para Mega Drive
+        run: |
+          for img in res/bg_gameplay.png res/bg_gameplay2.png res/titulo_01.png res/tela_final.png; do
+            if [ -f "$img" ]; then
+              convert "$img" -background magenta -alpha remove -alpha off -colors 16 -type Palette PNG8:"$img"
+            fi
+          done
 
       - name: Compilar com SGDK
         run: |
