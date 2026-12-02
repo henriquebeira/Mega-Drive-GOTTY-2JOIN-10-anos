@@ -96,6 +96,7 @@ int main(bool hard)
                         VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
                         PAL_fadeIn(0, 15, bg_gameplay2.palette->data, 30, FALSE);
                         PAL_setPalette(PAL0, bg_gameplay2.palette->data, CPU);
+                        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
                         VDP_setHInterrupt(TRUE);
                     }
                 }
