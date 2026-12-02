@@ -108,8 +108,30 @@ def otimizar_cenario(caminho):
     eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
     if eh_arte_chapada:
-        # Arte pixelada limpa: sem dithering para não espalhar pontinhos no fundo roxo
-        quant = img.quantize(colors=14, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        # FASTOCTREE preserva cores pequenas saturadas (como o boné vermelho e o roxo profundo)
+        quant = img.quantize(colors=14, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+        pal_bruta = quant.getpalette() or []
+        num_cores = min(14, len(pal_bruta) // 3)
+
+        paleta_16 = [(0, 0, 0)]
+        for i in range(num_cores):
+            r = alinhar_megadrive(pal_bruta[i * 3])
+            g = alinhar_megadrive(pal_bruta[i * 3 + 1])
+            b = alinhar_megadrive(pal_bruta[i * 3 + 2])
+            # Mantém o roxo do fundo saturado e profundo
+            if b > r and r <= 72 and g <= 36:
+                r, g, b = 36, 0, 72
+            paleta_16.append((r, g, b))
+        while len(paleta_16) < 15:
+            paleta_16.append((0, 0, 0))
+        paleta_16.append((255, 255, 255))
+
+        # Remapeia cada pixel da imagem original para a cor mais próxima na paleta calibrada
+        arr_orig = np.array(img, dtype=np.int32)
+        pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
+        pixels = arr_orig.reshape(-1, 3)
+        dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
+        idx = (np.argmin(dists, axis=1) + 1).reshape(arr_orig.shape[:2]).astype(np.uint8)
     else:
         # Fotos do galpão: leve contraste + dithering suave para degradê das luzes
         arr = np.array(img, dtype=np.float32)
@@ -117,20 +139,19 @@ def otimizar_cenario(caminho):
         img_proc = Image.fromarray(arr, "RGB")
         quant = img_proc.quantize(colors=14, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
 
-    pal_bruta = quant.getpalette() or []
-    num_cores = min(14, len(pal_bruta) // 3)
+        pal_bruta = quant.getpalette() or []
+        num_cores = min(14, len(pal_bruta) // 3)
+        paleta_16 = [(0, 0, 0)]
+        for i in range(num_cores):
+            r = alinhar_megadrive(pal_bruta[i * 3])
+            g = alinhar_megadrive(pal_bruta[i * 3 + 1])
+            b = alinhar_megadrive(pal_bruta[i * 3 + 2])
+            paleta_16.append((r, g, b))
+        while len(paleta_16) < 15:
+            paleta_16.append((0, 0, 0))
+        paleta_16.append((255, 255, 255))
+        idx = np.array(quant, dtype=np.uint8) + 1
 
-    paleta_16 = [(0, 0, 0)]
-    for i in range(num_cores):
-        r = alinhar_megadrive(pal_bruta[i * 3])
-        g = alinhar_megadrive(pal_bruta[i * 3 + 1])
-        b = alinhar_megadrive(pal_bruta[i * 3 + 2])
-        paleta_16.append((r, g, b))
-    while len(paleta_16) < 15:
-        paleta_16.append((0, 0, 0))
-    paleta_16.append((255, 255, 255))
-
-    idx = np.array(quant, dtype=np.uint8) + 1
     out = Image.fromarray(idx, mode="P")
     flat = []
     for c in paleta_16:
