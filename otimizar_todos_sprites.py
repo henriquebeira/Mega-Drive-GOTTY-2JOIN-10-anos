@@ -6,7 +6,8 @@ def limpar_fundo_e_realcar(img):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
-    fundo_alpha = a < 128
+    # Corte firme em a < 230 remove pixels semitransparentes que viram borda branca
+    fundo_alpha = a < 230
     fundo_verde = (g > 180) & (r < 90) & (b < 90)
     fundo_magenta = (r > 180) & (b > 180) & (g < 70)
     fundo = fundo_alpha | fundo_verde | fundo_magenta
