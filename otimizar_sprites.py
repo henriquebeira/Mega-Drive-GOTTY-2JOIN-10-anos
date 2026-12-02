@@ -5,7 +5,7 @@ import numpy as np
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
-def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False):
+def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False, modo_tiros=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
@@ -33,6 +33,18 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False):
             arr[fg, 0] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
             arr[fg, 1] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
             arr[fg, 2] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
+        elif modo_tiros:
+            # Puxa os tons quentes escuros (marrom da aura da bolinha) para vermelho/laranja fogo vivo
+            rgb = arr[fg].astype(np.float32)
+            eh_quente = (rgb[:, 0] > rgb[:, 2] + 15)
+            quentes = rgb[eh_quente]
+            lum_q = 0.299 * quentes[:, 0] + 0.587 * quentes[:, 1] + 0.114 * quentes[:, 2]
+            # Borda escura vira vermelho fogo (216, 36, 0), meio vira laranja (252, 144, 0), centro amarelo
+            quentes[lum_q < 130] = [216, 36, 0]
+            quentes[(lum_q >= 130) & (lum_q < 200)] = [252, 144, 0]
+            quentes[lum_q >= 200] = [252, 216, 36]
+            rgb[eh_quente] = quentes
+            arr[fg] = rgb.astype(np.uint8)
         else:
             rgb = arr[fg].astype(np.float32)
             rgb = np.clip((rgb - 128.0) * 1.12 + 128.0, 0, 255)
@@ -46,7 +58,7 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False):
     )
     if marcar_borda_nareba:
         arr[fg & vizinho_fundo] = [36, 0, 36]
-    else:
+    elif not modo_tiros:
         pontinho_claro_borda = fg & vizinho_fundo & (arr[:, :, 0] > 180) & (arr[:, :, 1] > 180) & (arr[:, :, 2] > 180)
         arr[pontinho_claro_borda] = [36, 36, 36]
 
@@ -64,7 +76,6 @@ def gerar_paleta_16(lista_arrays, tem_borda_dinamica=False, incluir_fogo=False):
     todos_fg = np.vstack(fgs)
     tira = Image.fromarray(todos_fg.reshape(1, -1, 3).astype(np.uint8), "RGB")
 
-    # 3 cores fixas de fogo (índices 1, 2 e 3 idênticos em PAL1, PAL2 e PAL3)
     cores_fixas_fogo = [(216, 36, 0), (252, 144, 0), (252, 216, 36)] if incluir_fogo else []
     n_cores = (12 if tem_borda_dinamica else 13) - len(cores_fixas_fogo)
 
@@ -129,7 +140,8 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, incluir_fog
         limpar_fundo_e_realcar(
             Image.open(f),
             modo_pneu=("Pneu" in f),
-            marcar_borda_nareba=("idle.png" in f or "run.png" in f)
+            marcar_borda_nareba=("idle.png" in f or "run.png" in f),
+            modo_tiros=("tiros.png" in f)
         )
         for f in existentes
     ]
@@ -137,7 +149,7 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, incluir_fog
     if amostra_extra:
         for f in amostra_extra:
             if os.path.exists(f):
-                amostra.append(limpar_fundo_e_realcar(Image.open(f)))
+                amostra.append(limpar_fundo_e_realcar(Image.open(f), modo_tiros=("tiros.png" in f)))
     pal = gerar_paleta_16(amostra, tem_borda_dinamica=tem_nareba, incluir_fogo=incluir_fogo)
     for f, arr in zip(existentes, arrays):
         if salvar_apenas is None or f in salvar_apenas:
@@ -145,19 +157,16 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, incluir_fog
             print(f"Sprite otimizado: {f}")
 
 if __name__ == "__main__":
-    # 1. PAL1: Narebinha, tiros e Pneu (índices 1, 2, 3 fixos em vermelho, laranja e amarelo fogo)
     otimizar_grupo(
         ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"],
         amostra_extra=["res/tiros.png", "res/tiros.png"],
         incluir_fogo=True
     )
-    # 2. PAL2: Aranha (índices 1, 2, 3 idênticos para a bola de fogo da Aranha)
     otimizar_grupo(
         ["res/Aranha_32x32.png"],
         salvar_apenas=["res/Aranha_32x32.png"],
         incluir_fogo=True
     )
-    # 3. PAL3: N64 e Disjuntor (índices 1, 2, 3 idênticos para o tiro do N64)
     otimizar_grupo(
         ["res/N64_24x24.png", "res/Disjuntor_48x32.png"],
         amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"],
