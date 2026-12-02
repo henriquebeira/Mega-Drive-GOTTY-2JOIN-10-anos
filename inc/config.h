@@ -8,7 +8,7 @@
 #define LIB_DEBUG           0
 
 // Set to 1 to enable bank switch support (for ROM > 4MB)
-#define ENABLE_BANK_SWITCH  1
+#define ENABLE_BANK_SWITCH  0
 
 // Set to 1 to enable MegaWiFi support
 #define MODULE_MEGAWIFI     0
