@@ -20,14 +20,14 @@ def carregar_fonte(tamanho, negrito=False):
             pass
     return ImageFont.load_default()
 
-def carregar_sprite_recortado(caminho, frame_idx=0, total_frames=1, escala=4):
+def carregar_sprite_quadrado(caminho, escala=4):
     if not os.path.exists(caminho):
         return None
     img = Image.open(caminho).convert("RGBA")
     w, h = img.size
-    fw = w // max(1, total_frames)
-    crop = img.crop((frame_idx * fw, 0, (frame_idx + 1) * fw, h))
-    # Torna verde puro (0,255,0) transparente caso seja indexado
+    # Recorta o primeiro quadro usando a altura como lado (ou largura se for mais estreito)
+    lado = min(w, h)
+    crop = img.crop((0, 0, lado, h))
     px = crop.load()
     for y in range(crop.height):
         for x in range(crop.width):
@@ -44,14 +44,12 @@ def desenhar_grade_megadrive(draw, x0, y0, x1, y1, passo=48):
         draw.line([(x0, y), (x1, y)], fill=cor_linha, width=2)
 
 def gerar_capa_caixa():
-    # Medidas padrão caixa Mega Drive / Tectoy: 274 mm x 176 mm
     W, H = mm(274), mm(176)
     W_CONTRA, W_LOMBADA, W_FRENTE = mm(125), mm(24), mm(125)
 
     canvas = Image.new("RGB", (W, H), (14, 15, 20))
     draw = ImageDraw.Draw(canvas)
 
-    # 1. Grade preta clássica de 16-bit na Contracapa e na Frente
     desenhar_grade_megadrive(draw, 0, 0, W_CONTRA, H, passo=48)
     desenhar_grade_megadrive(draw, W_CONTRA + W_LOMBADA, 0, W, H, passo=48)
 
@@ -68,11 +66,9 @@ def gerar_capa_caixa():
 
     f_header = carregar_fonte(46, negrito=True)
     f_sub = carregar_fonte(28, negrito=True)
-    f_titulo = carregar_fonte(54, negrito=True)
     f_texto = carregar_fonte(26, negrito=False)
     f_pequena = carregar_fonte(22, negrito=True)
 
-    # Textos da faixa vermelha
     draw.text((mm(10), mm(6)), "MEGA DRIVE  •  16-BIT CARTRIDGE", fill=(255, 255, 255), font=f_header)
     draw.text((x_lomb + W_LOMBADA + mm(10), mm(6)), "MEGA DRIVE  •  EDIÇÃO ESPECIAL", fill=(255, 255, 255), font=f_header)
 
@@ -81,29 +77,42 @@ def gerar_capa_caixa():
     margem_f = mm(10)
     box_x0, box_y0 = xf + margem_f, h_faixa + mm(8)
     box_x1, box_y1 = W - margem_f, H - mm(28)
+    box_w = box_x1 - box_x0
+    box_h = box_y1 - box_y0
 
-    # Moldura da arte principal com tela_final.png (Gotty + Logo)
-    draw.rectangle([box_x0 - 6, box_y0 - 6, box_x1 + 6, box_y1 + 6], outline=(255, 204, 0), width=6)
+    # Preenche toda a moldura com o roxo profundo oficial (36, 0, 72) sem esticar a arte!
+    draw.rectangle([box_x0 - 6, box_y0 - 6, box_x1 + 6, box_y1 + 6], fill=(36, 0, 72), outline=(255, 204, 0), width=6)
+
     if os.path.exists("res/tela_final.png"):
         arte = Image.open("res/tela_final.png").convert("RGB")
-        # Recorta a parte superior (Gotty + Logo GOTTY)
         arte_crop = arte.crop((0, 0, arte.width, int(arte.height * 0.72)))
-        arte_resized = arte_crop.resize((box_x1 - box_x0, box_y1 - box_y0), Image.Resampling.NEAREST)
-        canvas.paste(arte_resized, (box_x0, box_y0))
+        # Mantém a proporção original (aspect ratio) ajustando à largura da moldura
+        nova_h = int(round(box_w * (arte_crop.height / arte_crop.width)))
+        arte_resized = arte_crop.resize((box_w, nova_h), Image.Resampling.NEAREST)
+        pos_y = box_y0 + mm(6)
+        canvas.paste(arte_resized, (box_x0, pos_y))
 
-    # Faixa de inimigos do jogo na base da arte
-    sprites_info = [
-        ("res/Aranha_32x32.png", 0, 2, 4),
-        ("res/N64_24x24.png", 0, 2, 5),
-        ("res/Disjuntor_48x32.png", 0, 8, 4),
-        ("res/Pneu_32x24.png", 0, 4, 4),
+    # Elenco completo centralizado na base da arte (1 quadro limpo de cada personagem)
+    elenco = [
+        ("res/idle.png", 4),
+        ("res/Aranha_32x32.png", 4),
+        ("res/N64_24x24.png", 5),
+        ("res/Disjuntor_48x32.png", 4),
+        ("res/Pneu_32x24.png", 4),
     ]
-    sx = box_x0 + mm(6)
-    for caminho, f_idx, tot, esc in sprites_info:
-        sp = carregar_sprite_recortado(caminho, f_idx, tot, esc)
+    sprites_prontos = []
+    for caminho, esc in elenco:
+        sp = carregar_sprite_quadrado(caminho, esc)
         if sp:
-            canvas.paste(sp, (sx, box_y1 - sp.height - mm(2)), sp)
-            sx += sp.width + mm(6)
+            sprites_prontos.append(sp)
+
+    if sprites_prontos:
+        espaco = mm(5)
+        largura_total = sum(s.width for s in sprites_prontos) + espaco * (len(sprites_prontos) - 1)
+        sx = box_x0 + (box_w - largura_total) // 2
+        for sp in sprites_prontos:
+            canvas.paste(sp, (sx, box_y1 - sp.height - mm(4)), sp)
+            sx += sp.width + espaco
 
     # Rodapé da capa frontal
     draw.text((xf + margem_f, H - mm(22)), "2JOIN 10 ANOS  —  EDICAO DE COLECIONADOR", fill=(255, 204, 0), font=f_sub)
@@ -129,7 +138,6 @@ def gerar_capa_caixa():
         draw.text((xc, yy), linha, fill=(235, 238, 245), font=f_texto)
         yy += mm(7.5)
 
-    # Screenshots reais do jogo lado a lado
     sw, sh = mm(50), mm(36)
     sy = yy + mm(4)
     for i, bg_path in enumerate(["res/bg_gameplay.png", "res/bg_gameplay2.png"]):
@@ -139,7 +147,6 @@ def gerar_capa_caixa():
             bg = Image.open(bg_path).convert("RGB").resize((sw, sh), Image.Resampling.NEAREST)
             canvas.paste(bg, (bx, sy))
 
-    # Destaques + Ficha técnica
     dy = sy + sh + mm(8)
     destaques = [
         "• Trilha sonora exclusiva com cavaquinho em PCM!",
@@ -157,13 +164,11 @@ def gerar_capa_caixa():
     print("Gerado: capa_caixa_megadrive_300dpi.png (274mm x 176mm @ 300 DPI)")
 
 def gerar_label_cartucho():
-    # Medida padrão adesivo frontal cartucho Mega Drive: 75 mm x 44 mm
     W, H = mm(75), mm(44)
     label = Image.new("RGB", (W, H), (14, 15, 20))
     draw = ImageDraw.Draw(label)
     desenhar_grade_megadrive(draw, 0, 0, W, H, passo=28)
 
-    # Topo vermelho
     h_top = mm(7)
     draw.rectangle([0, 0, W, h_top], fill=(204, 16, 36))
     draw.rectangle([0, h_top, W, h_top + mm(0.8)], fill=(255, 255, 255))
@@ -172,10 +177,9 @@ def gerar_label_cartucho():
     f_bot = carregar_fonte(20, negrito=True)
     draw.text((mm(3), mm(1.8)), "MEGA DRIVE  •  16-BIT", fill=(255, 255, 255), font=f_top)
 
-    # Arte central recortada de tela_final.png
     x0, y0 = mm(3), h_top + mm(2.5)
     x1, y1 = W - mm(3), H - mm(7)
-    draw.rectangle([x0 - 3, y0 - 3, x1 + 3, y1 + 3], outline=(255, 204, 0), width=3)
+    draw.rectangle([x0 - 3, y0 - 3, x1 + 3, y1 + 3], fill=(36, 0, 72), outline=(255, 204, 0), width=3)
 
     if os.path.exists("res/tela_final.png"):
         arte = Image.open("res/tela_final.png").convert("RGB")
