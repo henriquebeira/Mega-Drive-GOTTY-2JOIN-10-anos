@@ -32,10 +32,11 @@ def gerar_paleta_16(lista_arrays):
     todos_fg = np.vstack(fgs)
     tira = Image.fromarray(todos_fg.reshape(1, -1, 3).astype(np.uint8), "RGB")
     quant = tira.quantize(colors=14, method=Image.Quantize.MEDIANCUT)
-    pal_bruta = quant.getpalette()[:14 * 3]
+    pal_bruta = quant.getpalette() or []
+    num_cores = min(14, len(pal_bruta) // 3)
 
     paleta_16 = [(0, 255, 0)]
-    for i in range(14):
+    for i in range(num_cores):
         r = alinhar_megadrive(pal_bruta[i * 3])
         g = alinhar_megadrive(pal_bruta[i * 3 + 1])
         b = alinhar_megadrive(pal_bruta[i * 3 + 2])
@@ -44,6 +45,9 @@ def gerar_paleta_16(lista_arrays):
         if (r, g, b) == (252, 252, 252):
             r, g, b = 216, 216, 216
         paleta_16.append((r, g, b))
+
+    while len(paleta_16) < 15:
+        paleta_16.append((0, 0, 0))
     paleta_16.append((255, 255, 255))
     return paleta_16
 
