@@ -5,13 +5,6 @@ int main(bool hard)
     JOY_init();
     SPR_init();
 
-    XGM_setPCM(SFX_TIRO_ID, sfx_tiro, sizeof(sfx_tiro));
-    XGM_setPCM(BGM_MENU_ID, bgm_menu, sizeof(bgm_menu));
-    XGM_setPCM(BGM_JOGO_ID, bgm_jogo, sizeof(bgm_jogo));
-    XGM_setPCM(SFX_TOASTY_ID, sfx_toasty, sizeof(sfx_toasty));
-    XGM_setPCM(SFX_DANO_ID, sfx_dano, sizeof(sfx_dano));
-    XGM_setPCM(SFX_EXPLOSAO_ID, sfx_explosao, sizeof(sfx_explosao));
-
     while(TRUE)
     {    
         executarTelaInicial();
@@ -60,7 +53,7 @@ int main(bool hard)
         Estilhaco estilhacos[MAX_ESTILHACOS];
         inicializarEstilhacos(estilhacos);
         atualizarBarraCombo(&player);
-        XGM_startPlayPCM(BGM_JOGO_ID, 1, SOUND_PCM_CH2);
+        XGM2_playPCM(bgm_jogo, sizeof(bgm_jogo), SOUND_PCM_CH2);
 
         while(TRUE)
         {
@@ -68,12 +61,12 @@ int main(bool hard)
             u16 joyDebug = JOY_readJoypad(JOY_1);
             if ((joyDebug & (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) ==
                 (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) {
-                XGM_stopPlayPCM(SOUND_PCM_CH2);
+                XGM2_stopPCM(SOUND_PCM_CH2);
                 break;
             }
 
             // Encerra a fase somente quando a música acabar por completo
-            if (edicao > 2 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            if (edicao > 2 && !XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
                 break;
             }
 
@@ -125,7 +118,7 @@ int main(bool hard)
         PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(0, PSG_ENVELOPE_MIN);
 
-        while (XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+        while (XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
             SYS_doVBlankProcess();
         }
 
