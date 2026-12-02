@@ -49,9 +49,9 @@ def gerar_paleta_16(lista_arrays):
             fgs.append(fg)
     todos_fg = np.vstack(fgs)
     tira = Image.fromarray(todos_fg.reshape(1, -1, 3).astype(np.uint8), "RGB")
-    quant = tira.quantize(colors=14, method=Image.Quantize.MEDIANCUT)
+    quant = tira.quantize(colors=13, method=Image.Quantize.MEDIANCUT)
     pal_bruta = quant.getpalette() or []
-    num_cores = min(14, len(pal_bruta) // 3)
+    num_cores = min(13, len(pal_bruta) // 3)
 
     paleta_16 = [(0, 255, 0)]
     for i in range(num_cores):
@@ -64,13 +64,15 @@ def gerar_paleta_16(lista_arrays):
             r, g, b = 216, 216, 216
         paleta_16.append((r, g, b))
 
-    while len(paleta_16) < 15:
+    while len(paleta_16) < 14:
         paleta_16.append((0, 0, 0))
-    paleta_16.append((255, 255, 255))
+    paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite (nunca muda com o texto)
+    paleta_16.append((255, 255, 255))  # Índice 15: reservado apenas para textos do HUD e créditos
     return paleta_16
 
 def salvar_indexado(arr, paleta_16, caminho_saida):
-    pal_arr = np.array(paleta_16[1:], dtype=np.int32)
+    # Usa apenas os índices 1..14 para que o índice 15 fique exclusivo para o texto
+    pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
     h, w, _ = arr.shape
     idx = np.zeros((h, w), dtype=np.uint8)
     fundo = (arr[:, :, 0] == 0) & (arr[:, :, 1] == 255) & (arr[:, :, 2] == 0)
