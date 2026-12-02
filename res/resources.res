@@ -15,7 +15,7 @@ WAV sfx_tiro "laserShoot.wav" XGM
 WAV sfx_toasty "toastyV3.wav" XGM
 WAV sfx_dano "hitHurt.wav" XGM
 WAV sfx_explosao "explosion.wav" XGM
-WAV bgm_menu "touhou_cavaco_menu.wav" XGM
-WAV bgm_jogo "touhou_cavaco_jogo.wav" XGM
+WAV bgm_menu "touhou_cavaco_menu.wav" XGM FAR
+WAV bgm_jogo "touhou_cavaco_jogo.wav" XGM FAR
 BIN psgmod_z "musica_z.psgmod" 2
 XGM bgm_secreta_z "musica_z.vgm"
