@@ -17,7 +17,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
                 n64[j].ativo = FALSE;
                 SPR_setVisibility(n64[j].sprite, HIDDEN);
                 dispararEstilhacos(estilhacos, &spr_n64, PAL3, n64[j].x + 12, n64[j].y + 12);
-                XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1);
+                XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1, 12);
                 *pontos += (1 * p->multiplicador);
                 atualizarPlacar(*pontos);
                 registrarAbateCombo(p);
@@ -39,7 +39,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
                     aranha[j].ativo = FALSE;
                     SPR_setVisibility(aranha[j].sprite, HIDDEN);
                     dispararEstilhacos(estilhacos, &spr_aranha, PAL2, aranha[j].x + 16, aranha[j].y + 16);
-                    XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1);
+                    XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1, 12);
                     *pontos += (2 * p->multiplicador);
                     atualizarPlacar(*pontos);
                     registrarAbateCombo(p);
@@ -64,7 +64,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
                     disjuntor[j].ativo = FALSE;
                     SPR_setVisibility(disjuntor[j].sprite, HIDDEN);
                     dispararEstilhacos(estilhacos, &spr_disjuntor, PAL3, disjuntor[j].x + 24, disjuntor[j].y + 16);
-                    XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1);
+                    XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1, 12);
                     *pontos += (3 * p->multiplicador);
                     atualizarPlacar(*pontos);
                     registrarAbateCombo(p);
@@ -86,7 +86,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
             pneu->ativo = FALSE;
             SPR_setVisibility(pneu->sprite, HIDDEN);
             dispararEstilhacos(estilhacos, &spr_pneu, PAL1, pneu->x + 16, pneu->y + 16);
-            XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1);
+            XGM2_playPCM(sfx_explosao, sizeof(sfx_explosao), SOUND_PCM_CH1, 12);
             *pontos += (4 * p->multiplicador);
             atualizarPlacar(*pontos);
             registrarAbateCombo(p);
