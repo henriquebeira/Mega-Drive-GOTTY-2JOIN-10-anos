@@ -15,7 +15,8 @@ jobs:
       - name: Otimizar imagens e áudios para Mega Drive
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy python3-scipy
-          python3 otimizar_todos_sprites.py
+          python3 otimizar_sprites.py
+          python3 otimizar_cenarios.py
           python3 otimizar_audios.py
 
       - name: Compilar com SGDK
