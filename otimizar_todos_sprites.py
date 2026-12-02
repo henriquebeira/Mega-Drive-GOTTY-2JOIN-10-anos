@@ -87,8 +87,8 @@ if __name__ == "__main__":
     # 1. PAL1: Narebinha (paleta compartilhada entre idle, run e tiros)
     otimizar_grupo(["res/idle.png", "res/run.png", "res/tiros.png"])
 
-    # 2. PAL2: Aranha e Pneu
-    otimizar_grupo(["res/Aranha_32x32.png", "res/Pneu_32x24.png"])
+    # 2. PAL2: Aranha
+    otimizar_grupo(["res/Aranha_32x32.png"])
 
-    # 3. PAL3: N64 e Disjuntor (compartilham a mesma paleta na gameplay!)
-    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png"])
+    # 3. PAL3: N64, Disjuntor e Pneu (compartilham a PAL3 na gameplay)
+    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/Pneu_32x24.png"])
