@@ -19,7 +19,10 @@ int main(bool hard)
         SPR_reset();
         inicializarFonteHUD();
 
-        // Desenha o fundo do galpão no plano BG_B usando a PAL0
+        // Ativa o modo Shadow/Highlight do VDP para dar profundidade ao cenário e destaque aos sprites
+        VDP_setHilightShadow(TRUE);
+
+        // Desenha o fundo do galpão no plano BG_B (prioridade baixa = sombra suave natural)
         VDP_clearPlane(BG_B, TRUE);
         PAL_setPalette(PAL0, bg_gameplay.palette->data, CPU);
         VDP_setBackgroundColor(0);
@@ -120,6 +123,7 @@ int main(bool hard)
         }
 
         VDP_setHInterrupt(FALSE);
+        VDP_setHilightShadow(FALSE);
         PSG_setEnvelope(3, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(2, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
