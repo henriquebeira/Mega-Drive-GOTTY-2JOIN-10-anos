@@ -3,20 +3,24 @@ from PIL import Image
 import numpy as np
 
 def limpar_fundo_e_realcar(img):
-    arr = np.array(img.convert("RGB"), dtype=np.int32)
-    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-    # Detecta fundo verde (#00FF00) ou magenta (#FF00FF) sem apagar o rosto/roupa
-    fundo_verde = (g > 170) & (r < 100) & (b < 100)
-    fundo_magenta = (r > 170) & (b > 170) & (g < 80)
-    fundo = fundo_verde | fundo_magenta
+    rgba = np.array(img.convert("RGBA"), dtype=np.int32)
+    r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
+
+    # Fundo transparente (alpha < 128) ou verde/magenta puro de recorte
+    fundo_alpha = a < 128
+    fundo_verde = (g > 180) & (r < 90) & (b < 90)
+    fundo_magenta = (r > 180) & (b > 180) & (g < 70)
+    fundo = fundo_alpha | fundo_verde | fundo_magenta
+
+    arr = rgba[:, :, :3].copy()
     arr[fundo] = [0, 255, 0]
 
     fg = ~fundo
     if np.any(fg):
         rgb = arr[fg].astype(np.float32)
-        rgb = np.clip((rgb - 128.0) * 1.15 + 128.0, 0, 255)
+        rgb = np.clip((rgb - 128.0) * 1.12 + 128.0, 0, 255)
         lum = 0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]
-        rgb[lum < 55] = np.clip(rgb[lum < 55] * 0.65, 0, 255)
+        rgb[lum < 50] = np.clip(rgb[lum < 50] * 0.70, 0, 255)
         arr[fg] = rgb.astype(np.uint8)
     return arr
 
