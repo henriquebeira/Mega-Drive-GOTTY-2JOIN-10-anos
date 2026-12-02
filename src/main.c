@@ -54,7 +54,7 @@ int main(bool hard)
         Estilhaco estilhacos[MAX_ESTILHACOS];
         inicializarEstilhacos(estilhacos);
         atualizarBarraCombo(&player);
-        XGM2_playPCM(bgm_jogo, sizeof(bgm_jogo), SOUND_PCM_CH2, 1);
+        XGM2_playPCM(bgm_jogo, sizeof(bgm_jogo), SOUND_PCM_CH2);
 
         while(TRUE)
         {
