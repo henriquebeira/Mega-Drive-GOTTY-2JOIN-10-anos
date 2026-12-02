@@ -9,7 +9,7 @@ const ROMHeader rom_header = {
 #else
     "SEGA MEGA DRIVE ",
 #endif
-    "(C)SGDK 2024    ",
+    "HBeira (2026)   ",
     "GOTTY 2JOIN 10 anos                             ",
     "GOTTY 2JOIN 10 anos                             ",
     "GM 00000000-00",
