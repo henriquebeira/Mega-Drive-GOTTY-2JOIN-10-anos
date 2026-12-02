@@ -104,11 +104,11 @@ def otimizar_grupo(arquivos):
         print(f"Otimizado: {f}")
 
 if __name__ == "__main__":
-    # 1. PAL1: Narebinha e tiros do jogador
-    otimizar_grupo(["res/idle.png", "res/run.png", "res/tiros.png"])
+    # 1. PAL1: Narebinha, tiros e Pneu (PAL1 não muda na linha 164 do Toasty)
+    otimizar_grupo(["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"])
 
     # 2. PAL2: Aranha e tiros da Aranha
     otimizar_grupo(["res/Aranha_32x32.png", "res/tiros.png"])
 
-    # 3. PAL3: N64, Disjuntor e Pneu (agora 100% preto e sem borda clara)
-    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/Pneu_32x24.png"])
+    # 3. PAL3: N64 e Disjuntor
+    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png"])
