@@ -6,7 +6,7 @@ void executarTelaInicial(void) {
 
     VDP_setTextPalette(PAL1);
     VDP_drawImageEx(BG_B, &img_titulo, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-    XGM2_playPCM(FAR_SAFE(bgm_menu, sizeof(bgm_menu)), sizeof(bgm_menu), SOUND_PCM_CH2);
+    XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2, 1);
 
     u8 timerPisca = 0;
     bool mostraTexto = TRUE;
@@ -52,7 +52,7 @@ void executarTelaInicial(void) {
         } else if (modoMusica == 2) {
             atualizarMusicaSecretaSynth80();
         } else if (modoMusica == 0 && !XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM2_playPCM(FAR_SAFE(bgm_menu, sizeof(bgm_menu)), sizeof(bgm_menu), SOUND_PCM_CH2);
+            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2, 1);
         }  
 
         timerPisca++;
