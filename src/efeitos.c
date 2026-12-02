@@ -88,22 +88,6 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
 
-    if (spriteDef == &spr_pneu) {
-        SET_ROW(tiles, 0, 0x00111000);
-        SET_ROW(tiles, 1, 0x01222100);
-        SET_ROW(tiles, 2, 0x12111210);
-        SET_ROW(tiles, 3, 0x12121210);
-        SET_ROW(tiles, 4, 0x01222100);
-        SET_ROW(tiles, 5, 0x00121000);
-        SET_ROW(tiles, 6, 0x00010000);
-        SET_ROW(tiles, 7, 0x00000000);
-
-        SYS_disableInts();
-        VDP_loadTileData(tiles, tileBase, 4, CPU);
-        SYS_enableInts();
-        return;
-    }
-
     u32 mascara[8];
     SET_ROW(mascara, 0, 0x00FFF000);
     SET_ROW(mascara, 1, 0x0FFFFF00);
