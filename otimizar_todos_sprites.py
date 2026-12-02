@@ -2,24 +2,14 @@ import os
 from PIL import Image
 import numpy as np
 
-def limpar_fundo_e_realcar(img, remover_borda_branca=False):
+def limpar_fundo_e_realcar(img):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
-    fundo_alpha = a < 230
+    fundo_alpha = a < 128
     fundo_verde = (g > 180) & (r < 90) & (b < 90)
     fundo_magenta = (r > 180) & (b > 180) & (g < 70)
     fundo = fundo_alpha | fundo_verde | fundo_magenta
-
-    if remover_borda_branca:
-        # 2 passadas removem o contorno claro de até 2px ao redor do Pneu
-        claro = (r > 135) & (g > 135) & (b > 135)
-        for _ in range(2):
-            vizinho_fundo = (
-                np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
-                np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
-            )
-            fundo = fundo | (claro & vizinho_fundo)
 
     arr = rgba[:, :, :3].copy()
     arr[fundo] = [0, 255, 0]
@@ -87,10 +77,7 @@ def otimizar_grupo(arquivos):
     existentes = [f for f in arquivos if os.path.exists(f)]
     if not existentes:
         return
-    arrays = [
-        limpar_fundo_e_realcar(Image.open(f), remover_borda_branca=("Pneu" in f))
-        for f in existentes
-    ]
+    arrays = [limpar_fundo_e_realcar(Image.open(f)) for f in existentes]
     pal = gerar_paleta_16(arrays)
     for f, arr in zip(existentes, arrays):
         salvar_indexado(arr, pal, f)
@@ -100,8 +87,8 @@ if __name__ == "__main__":
     # 1. PAL1: Narebinha e tiros do jogador
     otimizar_grupo(["res/idle.png", "res/run.png", "res/tiros.png"])
 
-    # 2. PAL2: Aranha e tiros da Aranha (usam PAL2 na gameplay)
+    # 2. PAL2: Aranha e tiros da Aranha
     otimizar_grupo(["res/Aranha_32x32.png", "res/tiros.png"])
 
-    # 3. PAL3: N64, Disjuntor e Pneu (usam PAL3 na gameplay)
-    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/Pneu_32x24.png"])
+    # 3. PAL3: N64 e Disjuntor (Pneu fica de fora para manter sua textura escura original!)
+    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png"])
