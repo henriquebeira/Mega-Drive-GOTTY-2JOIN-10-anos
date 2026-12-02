@@ -11,11 +11,11 @@ IMAGE img_titulo "titulo_01.png" FAST
 IMAGE bg_gameplay "bg_gameplay.png" BEST
 IMAGE bg_gameplay2 "bg_gameplay2.png" BEST
 IMAGE img_final "tela_final.png" BEST
-WAV sfx_tiro "laserShoot.wav" XGM
-WAV sfx_toasty "toastyV3.wav" XGM
-WAV sfx_dano "hitHurt.wav" XGM
-WAV sfx_explosao "explosion.wav" XGM
-WAV bgm_menu "touhou_cavaco_menu.wav" XGM FAR
-WAV bgm_jogo "touhou_cavaco_jogo.wav" XGM FAR
+WAV sfx_tiro "laserShoot.wav" XGM2
+WAV sfx_toasty "toastyV3.wav" XGM2
+WAV sfx_dano "hitHurt.wav" XGM2
+WAV sfx_explosao "explosion.wav" XGM2
+WAV bgm_menu "touhou_cavaco_menu.wav" XGM2 26600 FAR
+WAV bgm_jogo "touhou_cavaco_jogo.wav" XGM2 26600 FAR
 BIN psgmod_z "musica_z.psgmod" 2
-XGM bgm_secreta_z "musica_z.vgm"
+XGM2 bgm_secreta_z "musica_z.vgm"
