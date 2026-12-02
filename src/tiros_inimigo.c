@@ -2,7 +2,7 @@
 
 void inicializarTirosInimigo(Tiro tirosInimigo[]) {
     for (u8 i = 0; i < MAX_TIROS_INIMIGO; i++) {
-        tirosInimigo[i].sprite = SPR_addSprite(&spr_tiros, 0, -16, TILE_ATTR(PAL0, TRUE, FALSE, FALSE));
+        tirosInimigo[i].sprite = SPR_addSprite(&spr_tiros, 0, -16, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
         tirosInimigo[i].ativo = FALSE;
         SPR_setVisibility(tirosInimigo[i].sprite, HIDDEN);
     }
@@ -23,7 +23,7 @@ void dispararTiroInimigo(Inimigo* inimigo, Tiro tirosInimigo[], s16 playerX, s16
                 tirosInimigo[i].vx = 0;
                 tirosInimigo[i].vy = 2;
             } else {
-                SPR_setPalette(tirosInimigo[i].sprite, PAL0);
+                SPR_setPalette(tirosInimigo[i].sprite, PAL1);
                 SPR_setAnim(tirosInimigo[i].sprite, 2);
                 tirosInimigo[i].x = inimigo->x + 8;
                 tirosInimigo[i].y = inimigo->y + 24;
