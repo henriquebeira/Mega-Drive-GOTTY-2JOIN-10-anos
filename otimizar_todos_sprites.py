@@ -5,7 +5,10 @@ import numpy as np
 def limpar_fundo_e_realcar(img):
     arr = np.array(img.convert("RGB"), dtype=np.int32)
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-    fundo = (g > 170) & (r < 100) & (b < 100)
+    # Detecta fundo verde (#00FF00) ou magenta (#FF00FF) sem apagar o rosto/roupa
+    fundo_verde = (g > 170) & (r < 100) & (b < 100)
+    fundo_magenta = (r > 170) & (b > 170) & (g < 80)
+    fundo = fundo_verde | fundo_magenta
     arr[fundo] = [0, 255, 0]
 
     fg = ~fundo
