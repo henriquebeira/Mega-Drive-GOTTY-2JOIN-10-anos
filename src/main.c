@@ -38,7 +38,15 @@ int main(bool hard)
         u16 edicao = 1;
         u16 timerEdicao = 0;
 
-        PAL_setPalette(PAL1, spr_idle.palette->data, DMA);
+        PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
+        for (u8 c = 1; c < 15; c++) {
+            u16 corRun = spr_run.palette->data[c];
+            u16 b = (corRun >> 8) & 0x0E;
+            u16 r = corRun & 0x0E;
+            if (b > r) {
+                PAL_setColor(16 + c, corRun);
+            }
+        }
         PAL_setPalette(PAL2, spr_aranha.palette->data, DMA);
         PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
         PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
