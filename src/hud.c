@@ -133,7 +133,7 @@ void registrarAbateCombo(Player* p) {
             p->multiplicador++;
             p->killsNoNivel = 0;
             p->metaProximoNivel = 2 + p->multiplicador;
-            XGM_startPlayPCM(SFX_TOASTY_ID, 15, SOUND_PCM_CH3);
+            XGM2_playPCM(sfx_toasty, sizeof(sfx_toasty), SOUND_PCM_CH3);
             p->timerToasty = 65;
         }
     }
