@@ -4,6 +4,7 @@ Para a versão de Mega Drive (Genesis), use o START para iniciar o jogo, direcio
 
 Versão original de PC (Web): https://hbeira.itch.io/gotty-2join-10-anos
 
+
 Créditos:
 
 Programação: Henrique Beira (https://store.steampowered.com/curator/44890444-H7-Games)
