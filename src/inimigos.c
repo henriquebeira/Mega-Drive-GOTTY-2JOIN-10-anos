@@ -102,7 +102,7 @@ void inicializarInimigos(Inimigo n64[], Inimigo aranha[], Inimigo disjuntor[], I
         SPR_setVisibility(disjuntor[i].sprite, HIDDEN);
     }
 
-    pneu->sprite = SPR_addSprite(&spr_pneu, 0, -40, TILE_ATTR(PAL3, TRUE, FALSE, FALSE));
+    pneu->sprite = SPR_addSprite(&spr_pneu, 0, -40, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
     pneu->ativo = FALSE;
     pneu->timerRespawn = 600;
     SPR_setVisibility(pneu->sprite, HIDDEN);
