@@ -45,7 +45,6 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False):
         np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
     )
     if marcar_borda_nareba:
-        # Marca a borda externa (1px) do Nareba com a cor-chave (36, 0, 36) -> Índice 13
         arr[fg & vizinho_fundo] = [36, 0, 36]
     else:
         pontinho_claro_borda = fg & vizinho_fundo & (arr[:, :, 0] > 180) & (arr[:, :, 1] > 180) & (arr[:, :, 2] > 180)
@@ -53,10 +52,9 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False):
 
     return arr
 
-def gerar_paleta_16(lista_arrays):
+def gerar_paleta_16(lista_arrays, tem_borda_dinamica=False):
     fgs = []
     for arr in lista_arrays:
-        # Ignora a cor-chave da borda dinâmica (36, 0, 36) ao quantizar
         fg = arr[
             ((arr[:, :, 0] != 0) | (arr[:, :, 1] != 255) | (arr[:, :, 2] != 0)) &
             ((arr[:, :, 0] != 36) | (arr[:, :, 1] != 0) | (arr[:, :, 2] != 36))
@@ -65,9 +63,11 @@ def gerar_paleta_16(lista_arrays):
             fgs.append(fg)
     todos_fg = np.vstack(fgs)
     tira = Image.fromarray(todos_fg.reshape(1, -1, 3).astype(np.uint8), "RGB")
-    quant = tira.quantize(colors=12, method=Image.Quantize.MEDIANCUT)
+
+    n_cores = 12 if tem_borda_dinamica else 13
+    quant = tira.quantize(colors=n_cores, method=Image.Quantize.MEDIANCUT)
     pal_bruta = quant.getpalette() or []
-    num_cores = min(12, len(pal_bruta) // 3)
+    num_cores = min(n_cores, len(pal_bruta) // 3)
 
     paleta_16 = [(0, 255, 0)]
     for i in range(num_cores):
@@ -82,9 +82,14 @@ def gerar_paleta_16(lista_arrays):
             r, g, b = 36, 36, 36
         paleta_16.append((r, g, b))
 
-    while len(paleta_16) < 13:
-        paleta_16.append((0, 0, 0))
-    paleta_16.append((36, 36, 36))    # Índice 13: contorno do Nareba (preto na fase, branco nos créditos!)
+    if tem_borda_dinamica:
+        while len(paleta_16) < 13:
+            paleta_16.append((0, 0, 0))
+        paleta_16.append((36, 36, 36))    # Índice 13: contorno dinâmico do Nareba
+    else:
+        while len(paleta_16) < 14:
+            paleta_16.append((36, 36, 36))
+
     paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite
     paleta_16.append((255, 255, 255))  # Índice 15: reservado para o texto
     return paleta_16
@@ -102,7 +107,6 @@ def salvar_indexado(arr, paleta_16, caminho_saida):
         dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
         idx[coords] = np.argmin(dists, axis=1) + 1
 
-    # Força exatamente o Índice 13 na borda dinâmica do Nareba
     idx[borda_dinamica] = 13
 
     out = Image.fromarray(idx, mode="P")
@@ -117,6 +121,7 @@ def otimizar_grupo(arquivos, amostra_extra=None):
     existentes = [f for f in arquivos if os.path.exists(f)]
     if not existentes:
         return
+    tem_nareba = any("idle.png" in f or "run.png" in f for f in existentes)
     arrays = [
         limpar_fundo_e_realcar(
             Image.open(f),
@@ -130,7 +135,7 @@ def otimizar_grupo(arquivos, amostra_extra=None):
         for f in amostra_extra:
             if os.path.exists(f):
                 amostra.append(limpar_fundo_e_realcar(Image.open(f)))
-    pal = gerar_paleta_16(amostra)
+    pal = gerar_paleta_16(amostra, tem_borda_dinamica=tem_nareba)
     for f, arr in zip(existentes, arrays):
         salvar_indexado(arr, pal, f)
         print(f"Sprite otimizado: {f}")
@@ -222,10 +227,10 @@ if __name__ == "__main__":
     # 2. PAL2: Aranha e tiros da Aranha
     otimizar_grupo(["res/Aranha_32x32.png", "res/tiros.png"])
 
-    # 3. PAL3: N64 e Disjuntor
+    # 3. PAL3: N64 e Disjuntor (com 13 cores completas + peso no Disjuntor)
     otimizar_grupo(
         ["res/N64_24x24.png", "res/Disjuntor_48x32.png"],
-        amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"]
+        amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"]
     )
     otimizar_grupo(["res/multiplicadores.png"])
     otimizar_grupo(["res/toasty.png"])
