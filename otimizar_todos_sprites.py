@@ -2,15 +2,23 @@ import os
 from PIL import Image
 import numpy as np
 
-def limpar_fundo_e_realcar(img):
+def limpar_fundo_e_realcar(img, remover_borda_branca=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
-    # Corte firme em a < 230 remove pixels semitransparentes que viram borda branca
     fundo_alpha = a < 230
     fundo_verde = (g > 180) & (r < 90) & (b < 90)
     fundo_magenta = (r > 180) & (b > 180) & (g < 70)
     fundo = fundo_alpha | fundo_verde | fundo_magenta
+
+    if remover_borda_branca:
+        # Remove pixels claros/brancos que encostam no fundo transparente do Pneu
+        claro = (r > 170) & (g > 170) & (b > 170)
+        vizinho_fundo = (
+            np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
+            np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
+        )
+        fundo = fundo | (claro & vizinho_fundo)
 
     arr = rgba[:, :, :3].copy()
     arr[fundo] = [0, 255, 0]
@@ -78,7 +86,10 @@ def otimizar_grupo(arquivos):
     existentes = [f for f in arquivos if os.path.exists(f)]
     if not existentes:
         return
-    arrays = [limpar_fundo_e_realcar(Image.open(f)) for f in existentes]
+    arrays = [
+        limpar_fundo_e_realcar(Image.open(f), remover_borda_branca=("Pneu" in f))
+        for f in existentes
+    ]
     pal = gerar_paleta_16(arrays)
     for f, arr in zip(existentes, arrays):
         salvar_indexado(arr, pal, f)
