@@ -5,5 +5,7 @@ Versão original de PC (Web): https://hbeira.itch.io/gotty-2join-10-anos
 
 Créditos:
 Programação: Henrique Beira (https://store.steampowered.com/curator/44890444-H7-Games)
+
 Arte: Thiago Gualtieri (https://linktr.ee/gogualtieri)
+
 Playtesters: Joci, Stakowian e Seba
