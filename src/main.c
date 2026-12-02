@@ -109,8 +109,8 @@ int main(bool hard)
                 atualizarEstilhacos(estilhacos);
 
                 atualizarSomDanoPSG();
-                PAL_setPalette(PAL0, (edicao >= 50) ? bg_gameplay2.palette->data : bg_gameplay.palette->data, DMA);
-                PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
+                // Restaura a PAL3 no topo da tela (alterada abaixo de Y=164 pelo HBlank do Toasty)
+                PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
                 PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
                 PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
                 SPR_update();
