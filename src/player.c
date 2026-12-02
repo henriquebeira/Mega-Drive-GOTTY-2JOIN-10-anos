@@ -50,11 +50,13 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
     if (p->x > 288) p->x = 288;
 
     if (movendoAgora && !p->andando) {
-        PAL_setPalette(PAL1, spr_run.palette->data, DMA);
+        PAL_setPalette(PAL1, spr_run.palette->data, CPU);
+        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
         SPR_setDefinition(p->sprite, &spr_run);
         p->andando = TRUE;
     } else if (!movendoAgora && p->andando) {
-        PAL_setPalette(PAL1, spr_idle.palette->data, DMA);
+        PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
+        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
         SPR_setDefinition(p->sprite, &spr_idle);
         p->andando = FALSE;
     }
