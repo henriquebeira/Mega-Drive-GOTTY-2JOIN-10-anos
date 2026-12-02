@@ -105,15 +105,20 @@ def otimizar_cenario(caminho):
     if not os.path.exists(caminho):
         return
     img = Image.open(caminho).convert("RGB")
-    arr = np.array(img, dtype=np.float32)
-    # Leve reforço de contraste antes de quantizar para 16 cores com dithering suave
-    arr = np.clip((arr - 128.0) * 1.08 + 128.0, 0, 255).astype(np.uint8)
-    img_proc = Image.fromarray(arr, "RGB")
+    eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
-    # Quantiza para 15 cores + índice 0 preto puro, com Floyd-Steinberg dithering
-    quant = img_proc.quantize(colors=15, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+    if eh_arte_chapada:
+        # Arte pixelada limpa: sem dithering para não espalhar pontinhos no fundo roxo
+        quant = img.quantize(colors=14, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    else:
+        # Fotos do galpão: leve contraste + dithering suave para degradê das luzes
+        arr = np.array(img, dtype=np.float32)
+        arr = np.clip((arr - 128.0) * 1.06 + 128.0, 0, 255).astype(np.uint8)
+        img_proc = Image.fromarray(arr, "RGB")
+        quant = img_proc.quantize(colors=14, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+
     pal_bruta = quant.getpalette() or []
-    num_cores = min(15, len(pal_bruta) // 3)
+    num_cores = min(14, len(pal_bruta) // 3)
 
     paleta_16 = [(0, 0, 0)]
     for i in range(num_cores):
@@ -121,8 +126,9 @@ def otimizar_cenario(caminho):
         g = alinhar_megadrive(pal_bruta[i * 3 + 1])
         b = alinhar_megadrive(pal_bruta[i * 3 + 2])
         paleta_16.append((r, g, b))
-    while len(paleta_16) < 16:
+    while len(paleta_16) < 15:
         paleta_16.append((0, 0, 0))
+    paleta_16.append((255, 255, 255))
 
     idx = np.array(quant, dtype=np.uint8) + 1
     out = Image.fromarray(idx, mode="P")
