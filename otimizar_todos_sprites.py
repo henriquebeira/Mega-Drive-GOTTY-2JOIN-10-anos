@@ -6,7 +6,6 @@ def limpar_fundo_e_realcar(img):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
-    # Fundo transparente (alpha < 128) ou verde/magenta puro de recorte
     fundo_alpha = a < 128
     fundo_verde = (g > 180) & (r < 90) & (b < 90)
     fundo_magenta = (r > 180) & (b > 180) & (g < 70)
@@ -85,15 +84,11 @@ def otimizar_grupo(arquivos):
         print(f"Otimizado: {f}")
 
 if __name__ == "__main__":
-    # 1. Narebinha (paleta compartilhada entre idle e run)
-    otimizar_grupo(["res/idle.png", "res/run.png"])
+    # 1. PAL1: Narebinha (paleta compartilhada entre idle, run e tiros)
+    otimizar_grupo(["res/idle.png", "res/run.png", "res/tiros.png"])
 
-    # 2. Inimigos e tiros individuais
-    for sprite in [
-        "res/N64_24x24.png",
-        "res/Aranha_32x32.png",
-        "res/Disjuntor_48x32.png",
-        "res/Pneu_32x24.png",
-        "res/tiros.png"
-    ]:
-        otimizar_grupo([sprite])
+    # 2. PAL2: Aranha e Pneu
+    otimizar_grupo(["res/Aranha_32x32.png", "res/Pneu_32x24.png"])
+
+    # 3. PAL3: N64 e Disjuntor (compartilham a mesma paleta na gameplay!)
+    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png"])
