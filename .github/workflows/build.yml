@@ -12,11 +12,9 @@ jobs:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Gerar Capa e Adesivo + Otimizar imagens e áudios
+      - name: Otimizar imagens e áudios para Mega Drive
         run: |
-          sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy python3-scipy fonts-dejavu-core
-          python3 gerar_capa.py
-          python3 gerar_label.py
+          sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy python3-scipy
           python3 otimizar_sprites.py
           python3 otimizar_cenarios.py
           python3 otimizar_audios.py
@@ -40,11 +38,3 @@ jobs:
         with:
           name: GOTTY 2JOIN 10 anos
           path: out/GOTTY 2JOIN 10 anos.bin
-
-      - name: Upload Capa e Adesivo do Cartucho (300 DPI)
-        uses: actions/upload-artifact@v4
-        with:
-          name: Capa e Adesivo Mega Drive (300 DPI)
-          path: |
-            capa_caixa_megadrive_300dpi.png
-            adesivo_cartucho_label_300dpi.png
