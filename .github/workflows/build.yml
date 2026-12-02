@@ -15,7 +15,8 @@ jobs:
       - name: Gerar Capa e Adesivo + Otimizar imagens e áudios
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy python3-scipy fonts-dejavu-core
-          python3 gerar_capa_e_label.py
+          python3 gerar_capa.py
+          python3 gerar_label.py
           python3 otimizar_sprites.py
           python3 otimizar_cenarios.py
           python3 otimizar_audios.py
