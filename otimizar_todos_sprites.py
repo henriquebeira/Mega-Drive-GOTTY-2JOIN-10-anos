@@ -5,7 +5,7 @@ import numpy as np
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
-def limpar_fundo_e_realcar(img, modo_pneu=False):
+def limpar_fundo_e_realcar(img, modo_pneu=False, borda_branca_nareba=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
@@ -39,6 +39,16 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
             lum = 0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]
             rgb[lum < 50] = np.clip(rgb[lum < 50] * 0.70, 0, 255)
             arr[fg] = rgb.astype(np.uint8)
+
+    if borda_branca_nareba:
+        # Pinta de branco puro (252, 252, 252) toda a borda externa (1px) que encosta no fundo transparente
+        vizinho_fundo = (
+            np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
+            np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
+        )
+        contorno_externo = fg & vizinho_fundo
+        arr[contorno_externo] = [252, 252, 252]
+
     return arr
 
 def gerar_paleta_16(lista_arrays):
@@ -66,7 +76,7 @@ def gerar_paleta_16(lista_arrays):
 
     while len(paleta_16) < 14:
         paleta_16.append((0, 0, 0))
-    paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite
+    paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite e da borda
     paleta_16.append((255, 255, 255))  # Índice 15: reservado para o texto
     return paleta_16
 
@@ -94,7 +104,11 @@ def otimizar_grupo(arquivos):
     if not existentes:
         return
     arrays = [
-        limpar_fundo_e_realcar(Image.open(f), modo_pneu=("Pneu" in f))
+        limpar_fundo_e_realcar(
+            Image.open(f),
+            modo_pneu=("Pneu" in f),
+            borda_branca_nareba=("idle.png" in f or "run.png" in f)
+        )
         for f in existentes
     ]
     pal = gerar_paleta_16(arrays)
@@ -109,10 +123,9 @@ def otimizar_cenario(caminho):
     eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
     if "titulo_01" in caminho:
-        # Paleta dedicada para titulo_01 com o mesmo roxo azulado (36, 0, 108) da segunda captura
         paleta_16 = [
             (0, 0, 0),       # 0: preto
-            (36, 0, 108),    # 1: roxo azulado vibrante (destaca contorno e luva)
+            (36, 0, 108),    # 1: roxo azulado vibrante
             (36, 0, 72),     # 2: roxo escuro sombra
             (0, 36, 108),    # 3: azul escuro 3D
             (0, 72, 180),    # 4: azul médio 3D
@@ -134,7 +147,6 @@ def otimizar_cenario(caminho):
         dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
         idx = (np.argmin(dists, axis=1) + 1).reshape(arr_orig.shape[:2]).astype(np.uint8)
     elif eh_arte_chapada:
-        # tela_final: FASTOCTREE com o mesmo fundo roxo azulado (36, 0, 108)
         quant = img.quantize(colors=14, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
         pal_bruta = quant.getpalette() or []
         num_cores = min(14, len(pal_bruta) // 3)
@@ -157,7 +169,6 @@ def otimizar_cenario(caminho):
         dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
         idx = (np.argmin(dists, axis=1) + 1).reshape(arr_orig.shape[:2]).astype(np.uint8)
     else:
-        # Fotos do galpão: leve contraste + dithering suave
         arr = np.array(img, dtype=np.float32)
         arr = np.clip((arr - 128.0) * 1.06 + 128.0, 0, 255).astype(np.uint8)
         img_proc = Image.fromarray(arr, "RGB")
@@ -186,7 +197,7 @@ def otimizar_cenario(caminho):
     print(f"Cenário otimizado: {caminho}")
 
 if __name__ == "__main__":
-    # 1. PAL1: Narebinha, tiros e Pneu
+    # 1. PAL1: Narebinha (com contorno externo 100% branco), tiros e Pneu
     otimizar_grupo(["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"])
 
     # 2. PAL2: Aranha e tiros da Aranha
