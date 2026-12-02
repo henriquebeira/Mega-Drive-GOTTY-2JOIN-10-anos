@@ -9,7 +9,6 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
-    # Corte firme em a < 235 elimina pixels semitransparentes (anti-aliasing) da borda
     fundo_alpha = a < 235
     fundo_verde = (g > 180) & (r < 90) & (b < 90)
     fundo_magenta = (r > 180) & (b > 180) & (g < 70)
@@ -41,7 +40,6 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
             rgb[lum < 50] = np.clip(rgb[lum < 50] * 0.70, 0, 255)
             arr[fg] = rgb.astype(np.uint8)
 
-    # Qualquer pontinho claro isolado encostado no fundo transparente vira contorno escuro
     vizinho_fundo = (
         np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
         np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
@@ -76,8 +74,8 @@ def gerar_paleta_16(lista_arrays):
 
     while len(paleta_16) < 14:
         paleta_16.append((0, 0, 0))
-    paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite
-    paleta_16.append((255, 255, 255))  # Índice 15: reservado para o texto
+    paleta_16.append((252, 252, 252))
+    paleta_16.append((255, 255, 255))
     return paleta_16
 
 def salvar_indexado(arr, paleta_16, caminho_saida):
@@ -99,7 +97,7 @@ def salvar_indexado(arr, paleta_16, caminho_saida):
     out.putpalette(flat)
     out.save(caminho_saida, optimize=True)
 
-def otimizar_grupo(arquivos):
+def otimizar_grupo(arquivos, amostra_extra=None):
     existentes = [f for f in arquivos if os.path.exists(f)]
     if not existentes:
         return
@@ -107,7 +105,12 @@ def otimizar_grupo(arquivos):
         limpar_fundo_e_realcar(Image.open(f), modo_pneu=("Pneu" in f))
         for f in existentes
     ]
-    pal = gerar_paleta_16(arrays)
+    amostra = list(arrays)
+    if amostra_extra:
+        for f in amostra_extra:
+            if os.path.exists(f):
+                amostra.append(limpar_fundo_e_realcar(Image.open(f)))
+    pal = gerar_paleta_16(amostra)
     for f, arr in zip(existentes, arrays):
         salvar_indexado(arr, pal, f)
         print(f"Sprite otimizado: {f}")
@@ -120,22 +123,22 @@ def otimizar_cenario(caminho):
 
     if "titulo_01" in caminho:
         paleta_16 = [
-            (0, 0, 0),       # 0: preto
-            (36, 0, 108),    # 1: roxo azulado vibrante
-            (36, 0, 72),     # 2: roxo escuro sombra
-            (0, 36, 108),    # 3: azul escuro 3D
-            (0, 72, 180),    # 4: azul médio 3D
-            (36, 108, 216),  # 5: azul claro brilho
-            (180, 108, 0),   # 6: laranja sombra
-            (252, 144, 0),   # 7: laranja principal
-            (252, 180, 0),   # 8: amarelo ouro
-            (252, 216, 36),  # 9: amarelo claro topo
-            (0, 0, 36),      # 10: azul quase preto
-            (0, 36, 72),     # 11: azul sombra profunda
-            (144, 144, 180), # 12: cinza azulado
-            (216, 216, 216), # 13: branco suave
-            (252, 252, 216), # 14: brilho claro
-            (255, 255, 255)  # 15: branco puro
+            (0, 0, 0),
+            (36, 0, 108),
+            (36, 0, 72),
+            (0, 36, 108),
+            (0, 72, 180),
+            (36, 108, 216),
+            (180, 108, 0),
+            (252, 144, 0),
+            (252, 180, 0),
+            (252, 216, 36),
+            (0, 0, 36),
+            (0, 36, 72),
+            (144, 144, 180),
+            (216, 216, 216),
+            (252, 252, 216),
+            (255, 255, 255)
         ]
         arr_orig = np.array(img, dtype=np.int32)
         pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
@@ -199,8 +202,11 @@ if __name__ == "__main__":
     # 2. PAL2: Aranha e tiros da Aranha
     otimizar_grupo(["res/Aranha_32x32.png", "res/tiros.png"])
 
-    # 3. PAL3: N64, Disjuntor, Multiplicadores e Toasty
-    otimizar_grupo(["res/N64_24x24.png", "res/Disjuntor_48x32.png"])
+    # 3. PAL3: N64 e Disjuntor (peso reforçado no Disjuntor para manter seus tons originais)
+    otimizar_grupo(
+        ["res/N64_24x24.png", "res/Disjuntor_48x32.png"],
+        amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"]
+    )
     otimizar_grupo(["res/multiplicadores.png"])
     otimizar_grupo(["res/toasty.png"])
 
