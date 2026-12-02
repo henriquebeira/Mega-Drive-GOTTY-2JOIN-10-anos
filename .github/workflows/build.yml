@@ -12,18 +12,10 @@ jobs:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Otimizar sprites originais para Mega Drive
+      - name: Otimizar todas as imagens para Mega Drive
         run: |
-          sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy imagemagick
+          sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy
           python3 otimizar_todos_sprites.py
-
-      - name: Converter demais imagens para PNG8 do Mega Drive
-        run: |
-          for img in res/bg_gameplay.png res/bg_gameplay2.png res/titulo_01.png res/tela_final.png res/multiplicadores.png res/toasty.png; do
-            if [ -f "$img" ]; then
-              convert "$img" -background magenta -alpha remove -alpha off -colors 16 -type Palette PNG8:"$img"
-            fi
-          done
 
       - name: Compilar com SGDK
         run: |
