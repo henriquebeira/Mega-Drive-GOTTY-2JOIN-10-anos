@@ -34,17 +34,18 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False, modo
             arr[fg, 1] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
             arr[fg, 2] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
         elif modo_tiros:
-            # Puxa os tons quentes escuros (marrom da aura da bolinha) para vermelho/laranja fogo vivo
-            rgb = arr[fg].astype(np.float32)
-            eh_quente = (rgb[:, 0] > rgb[:, 2] + 15)
-            quentes = rgb[eh_quente]
-            lum_q = 0.299 * quentes[:, 0] + 0.587 * quentes[:, 1] + 0.114 * quentes[:, 2]
-            # Borda escura vira vermelho fogo (216, 36, 0), meio vira laranja (252, 144, 0), centro amarelo
-            quentes[lum_q < 130] = [216, 36, 0]
-            quentes[(lum_q >= 130) & (lum_q < 200)] = [252, 144, 0]
-            quentes[lum_q >= 200] = [252, 216, 36]
-            rgb[eh_quente] = quentes
-            arr[fg] = rgb.astype(np.uint8)
+            # Converte TODOS os pixels das linhas 2 e 3 (tiro vertical N64 e bola da Aranha) para fogo puro
+            h_img = arr.shape[0]
+            y_coords, x_coords = np.where(fg)
+            for y, x in zip(y_coords, x_coords):
+                if y >= h_img // 3:
+                    lum_px = 0.299 * arr[y, x, 0] + 0.587 * arr[y, x, 1] + 0.114 * arr[y, x, 2]
+                    if lum_px < 125:
+                        arr[y, x] = [216, 36, 0]    # Vermelho fogo externo
+                    elif lum_px < 195:
+                        arr[y, x] = [252, 144, 0]   # Laranja fogo médio
+                    else:
+                        arr[y, x] = [252, 216, 36]  # Amarelo fogo central
         else:
             rgb = arr[fg].astype(np.float32)
             rgb = np.clip((rgb - 128.0) * 1.12 + 128.0, 0, 255)
