@@ -17,9 +17,9 @@ jobs:
           sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy imagemagick
           python3 otimizar_todos_sprites.py
 
-      - name: Converter apenas os cenários e telas para Mega Drive
+      - name: Converter demais imagens para PNG8 do Mega Drive
         run: |
-          for img in res/bg_gameplay.png res/bg_gameplay2.png res/titulo_01.png res/tela_final.png; do
+          for img in res/bg_gameplay.png res/bg_gameplay2.png res/titulo_01.png res/tela_final.png res/multiplicadores.png res/toasty.png; do
             if [ -f "$img" ]; then
               convert "$img" -background magenta -alpha remove -alpha off -colors 16 -type Palette PNG8:"$img"
             fi
