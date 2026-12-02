@@ -4,26 +4,6 @@ HINTERRUPT_CALLBACK onHBlankToasty(void) {
     PAL_setPalette(PAL3, spr_toasty.palette->data, CPU);
 }
 
-void atualizarAnimacaoToasty(Player* p) {
-    if (p->timerToasty > 0) {
-        p->timerToasty--;
-
-        s16 posY = 224;
-        if (p->timerToasty > 50) {
-            posY = 160 + ((p->timerToasty - 50) * 4);
-        } else if (p->timerToasty > 15) {
-            posY = 160;
-        } else {
-            posY = 160 + ((15 - p->timerToasty) * 4);
-        }
-
-        SPR_setPosition(p->spriteToasty, 248, posY);
-        SPR_setVisibility(p->spriteToasty, VISIBLE);
-    } else {
-        SPR_setVisibility(p->spriteToasty, HIDDEN);
-    }
-}
-
 static u8 timerSomDanoPSG = 0;
 
 void tocarSomDanoPSG(void) {
@@ -100,18 +80,21 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
 
     const TileSet* ts = (*((*(spriteDef->animations))->frames))->tileset;
     u16 melhorTile = 0;
-    u8 maxPixels = 0;
+    u16 melhorScore = 0;
     for (u16 t = 0; t < ts->numTile; t++) {
-        u8 count = 0;
+        u16 score = 0;
         for (u8 l = 0; l < 8; l++) {
             u32 row = *(ts->tiles + t * 8 + l);
             for (u8 s = 0; s < 32; s += 4) {
                 u8 px = (row >> s) & 0xF;
-                if (px != 0 && px != 15) count++;
+                if (px != 0 && px != 15) {
+                    // Dá mais peso ao corpo colorido/cinza do que ao contorno escuro (índice 1)
+                    score += (px == 1) ? 1 : 4;
+                }
             }
         }
-        if (count > maxPixels) {
-            maxPixels = count;
+        if (score > melhorScore) {
+            melhorScore = score;
             melhorTile = t;
         }
     }
