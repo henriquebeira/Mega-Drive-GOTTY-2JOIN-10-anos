@@ -75,7 +75,7 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
 
                 SPR_setPosition(tiros[i].sprite, tiros[i].x, tiros[i].y);
                 SPR_setVisibility(tiros[i].sprite, VISIBLE);
-                XGM2_playPCM(sfx_tiro, sizeof(sfx_tiro), SOUND_PCM_CH1, 10);
+                XGM2_playPCM(sfx_tiro, sizeof(sfx_tiro), SOUND_PCM_CH1);
                 p->cooldownTiro = 12;
                 break;
             }
