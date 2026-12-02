@@ -19,7 +19,7 @@ jobs:
 
       - name: Converter demais imagens para PNG8 do Mega Drive
         run: |
-          for img in res/bg_gameplay.png res/bg_gameplay2.png res/titulo_01.png res/tela_final.png res/multiplicadores.png res/toasty.png; do
+          for img in res/bg_gameplay.png res/bg_gameplay2.png res/titulo_01.png res/tela_final.png res/multiplicadores.png res/toasty.png res/Pneu_32x24.png; do
             if [ -f "$img" ]; then
               convert "$img" -background magenta -alpha remove -alpha off -colors 16 -type Palette PNG8:"$img"
             fi
