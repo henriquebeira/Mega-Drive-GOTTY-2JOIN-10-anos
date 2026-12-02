@@ -82,6 +82,7 @@ void executarTelaFinal(u32 pontos) {
 
     // Carrega as paletas dos sprites mantendo a cor dourada do texto (índice 31)
     PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
+    PAL_setColor(29, RGB24_TO_VDPCOLOR(0xFCFCFC)); // Borda branca ao redor do Nareba nos créditos
     PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFAA00));
     PAL_setPalette(PAL2, spr_aranha.palette->data, CPU);
     PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
@@ -128,6 +129,7 @@ void executarTelaFinal(u32 pontos) {
                 break;
 
             case 3: // Curiosidade 4: Narebinha (Gotty)
+                PAL_setColor(29, RGB24_TO_VDPCOLOR(0xFCFCFC));
                 sprCuriosidade = SPR_addSprite(&spr_idle, 90, 162, TILE_ATTR(PAL1, TRUE, FALSE, FALSE));
                 VDP_drawText("CURIOSIDADE:",            17, 19);
                 VDP_drawText("O Narebinha foi",         17, 21);
