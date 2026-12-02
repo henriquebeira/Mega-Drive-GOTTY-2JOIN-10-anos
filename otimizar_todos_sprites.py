@@ -107,8 +107,33 @@ def otimizar_cenario(caminho):
     img = Image.open(caminho).convert("RGB")
     eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
-    if eh_arte_chapada:
-        # FASTOCTREE preserva cores pequenas saturadas (como o boné vermelho e o roxo profundo)
+    if "titulo_01" in caminho:
+        # Paleta dedicada para titulo_01: roxo profundo + tons exatos do logo
+        paleta_16 = [
+            (0, 0, 0),       # 0: preto
+            (36, 0, 72),     # 1: roxo profundo do fundo
+            (36, 0, 108),    # 2: roxo/azul de sombra
+            (0, 36, 108),    # 3: azul escuro 3D
+            (0, 72, 180),    # 4: azul médio 3D
+            (36, 108, 216),  # 5: azul claro brilho
+            (180, 108, 0),   # 6: laranja sombra
+            (252, 144, 0),   # 7: laranja principal
+            (252, 180, 0),   # 8: amarelo ouro
+            (252, 216, 36),  # 9: amarelo claro topo
+            (72, 36, 108),   # 10: roxo médio transição
+            (108, 72, 144),  # 11: lilás borda
+            (144, 144, 180), # 12: cinza azulado
+            (216, 216, 216), # 13: branco suave
+            (0, 0, 36),      # 14: azul quase preto
+            (255, 255, 255)  # 15: branco puro
+        ]
+        arr_orig = np.array(img, dtype=np.int32)
+        pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
+        pixels = arr_orig.reshape(-1, 3)
+        dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
+        idx = (np.argmin(dists, axis=1) + 1).reshape(arr_orig.shape[:2]).astype(np.uint8)
+    elif eh_arte_chapada:
+        # tela_final: FASTOCTREE preserva o boné vermelho e o roxo profundo
         quant = img.quantize(colors=14, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
         pal_bruta = quant.getpalette() or []
         num_cores = min(14, len(pal_bruta) // 3)
@@ -118,7 +143,6 @@ def otimizar_cenario(caminho):
             r = alinhar_megadrive(pal_bruta[i * 3])
             g = alinhar_megadrive(pal_bruta[i * 3 + 1])
             b = alinhar_megadrive(pal_bruta[i * 3 + 2])
-            # Mantém o roxo do fundo saturado e profundo
             if b > r and r <= 72 and g <= 36:
                 r, g, b = 36, 0, 72
             paleta_16.append((r, g, b))
@@ -126,7 +150,6 @@ def otimizar_cenario(caminho):
             paleta_16.append((0, 0, 0))
         paleta_16.append((255, 255, 255))
 
-        # Remapeia cada pixel da imagem original para a cor mais próxima na paleta calibrada
         arr_orig = np.array(img, dtype=np.int32)
         pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
         pixels = arr_orig.reshape(-1, 3)
