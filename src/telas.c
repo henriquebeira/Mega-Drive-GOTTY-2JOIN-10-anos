@@ -6,7 +6,7 @@ void executarTelaInicial(void) {
 
     VDP_setTextPalette(PAL1);
     VDP_drawImageEx(BG_B, &img_titulo, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-    XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+    XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2);
 
     u8 timerPisca = 0;
     bool mostraTexto = TRUE;
@@ -43,16 +43,16 @@ void executarTelaInicial(void) {
                 pararMusicaSecreta();
             }
             modoMusica = 3;
-            XGM_stopPlayPCM(SOUND_PCM_CH2);
-            XGM_startPlay(bgm_secreta_z);
+            XGM2_stopPCM(SOUND_PCM_CH2);
+            XGM2_play(bgm_secreta_z);
         }
 
         if (modoMusica == 1) {
             atualizarMusicaSecretaJazz();
         } else if (modoMusica == 2) {
             atualizarMusicaSecretaSynth80();
-        } else if (modoMusica == 0 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM_startPlayPCM(BGM_MENU_ID, 1, SOUND_PCM_CH2);
+        } else if (modoMusica == 0 && !XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2);
         }  
 
         timerPisca++;
@@ -74,7 +74,7 @@ void executarTelaInicial(void) {
     if (modoMusica == 1 || modoMusica == 2) {
         pararMusicaSecreta();
     } else if (modoMusica == 3) {
-        XGM_stopPlay();
+        XGM2_stop();
     }
 
     VDP_clearPlane(BG_B, TRUE);
@@ -120,7 +120,7 @@ void executarTelaTutorial(void) {
         SYS_doVBlankProcess();
     }
 
-    XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
+    XGM2_stopPCM(SOUND_PCM_CH2);
     VDP_clearPlane(BG_A, TRUE);
     VDP_clearPlane(BG_B, TRUE);
 }
