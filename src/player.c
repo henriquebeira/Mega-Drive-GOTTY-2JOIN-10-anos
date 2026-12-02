@@ -56,6 +56,15 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
         p->andando = TRUE;
     } else if (!movendoAgora && p->andando) {
         PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
+        // Mantém as cores de azul do tiro iguais às de quando o Nareba está andando
+        for (u8 c = 1; c < 15; c++) {
+            u16 corRun = spr_run.palette->data[c];
+            u16 b = (corRun >> 8) & 0x0E;
+            u16 r = corRun & 0x0E;
+            if (b > r) {
+                PAL_setColor(16 + c, corRun);
+            }
+        }
         PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
         SPR_setDefinition(p->sprite, &spr_idle);
         p->andando = FALSE;
