@@ -12,10 +12,11 @@ jobs:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Otimizar todas as imagens para Mega Drive
+      - name: Otimizar imagens e áudios para Mega Drive
         run: |
-          sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy
+          sudo apt-get update && sudo apt-get install -y python3-pil python3-numpy python3-scipy
           python3 otimizar_todos_sprites.py
+          python3 otimizar_audios.py
 
       - name: Compilar com SGDK
         run: |
