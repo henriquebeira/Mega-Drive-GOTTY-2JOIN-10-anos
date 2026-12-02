@@ -9,7 +9,8 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
-    fundo_alpha = a < 128
+    # Corte firme em a < 235 elimina pixels semitransparentes (anti-aliasing) da borda
+    fundo_alpha = a < 235
     fundo_verde = (g > 180) & (r < 90) & (b < 90)
     fundo_magenta = (r > 180) & (b > 180) & (g < 70)
     fundo = fundo_alpha | fundo_verde | fundo_magenta
@@ -39,6 +40,14 @@ def limpar_fundo_e_realcar(img, modo_pneu=False):
             lum = 0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]
             rgb[lum < 50] = np.clip(rgb[lum < 50] * 0.70, 0, 255)
             arr[fg] = rgb.astype(np.uint8)
+
+    # Qualquer pontinho claro isolado encostado no fundo transparente vira contorno escuro
+    vizinho_fundo = (
+        np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
+        np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
+    )
+    pontinho_claro_borda = fg & vizinho_fundo & (arr[:, :, 0] > 180) & (arr[:, :, 1] > 180) & (arr[:, :, 2] > 180)
+    arr[pontinho_claro_borda] = [36, 36, 36]
 
     return arr
 
