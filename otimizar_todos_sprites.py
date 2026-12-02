@@ -12,13 +12,14 @@ def limpar_fundo_e_realcar(img, remover_borda_branca=False):
     fundo = fundo_alpha | fundo_verde | fundo_magenta
 
     if remover_borda_branca:
-        # Remove pixels claros/brancos que encostam no fundo transparente do Pneu
-        claro = (r > 170) & (g > 170) & (b > 170)
-        vizinho_fundo = (
-            np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
-            np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
-        )
-        fundo = fundo | (claro & vizinho_fundo)
+        # 2 passadas removem o contorno claro de até 2px ao redor do Pneu
+        claro = (r > 135) & (g > 135) & (b > 135)
+        for _ in range(2):
+            vizinho_fundo = (
+                np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
+                np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
+            )
+            fundo = fundo | (claro & vizinho_fundo)
 
     arr = rgba[:, :, :3].copy()
     arr[fundo] = [0, 255, 0]
