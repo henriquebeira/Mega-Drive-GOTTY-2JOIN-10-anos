@@ -14,10 +14,15 @@ jobs:
 
       - name: Converter imagens para formato do Mega Drive
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
+          sudo apt-get update && sudo-apt-get install -y imagemagick || sudo apt-get install -y imagemagick
           for img in res/*.png; do
             convert "$img" -background magenta -alpha remove -alpha off -colors 16 -type Palette PNG8:"$img"
           done
+
+      - name: Otimizar sprites para Mega Drive
+        run: |
+          pip install pillow numpy
+          python3 otimizar_todos_sprites.py
 
       - name: Compilar com SGDK
         run: |
