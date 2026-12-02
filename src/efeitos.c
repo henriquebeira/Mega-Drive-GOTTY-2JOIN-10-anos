@@ -63,7 +63,7 @@ void atualizarSomDanoPSG(void) {
 #define SET_ROW(arr, i, val) (*(arr + (i)) = (val))
 #define GET_ROW(arr, i) (*(arr + (i)))
 
-// Extrai 1 tile real (8x8) mais preenchido do sprite do inimigo com interrupções protegidas
+// Extrai 1 tile real (8x8) do corpo principal (não-contorno) do sprite do inimigo
 static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
@@ -79,6 +79,8 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
     SET_ROW(mascara, 7, 0x00000000);
 
     const TileSet* ts = (*((*(spriteDef->animations))->frames))->tileset;
+    const u16* palData = spriteDef->palette->data;
+
     u16 melhorTile = 0;
     u16 melhorScore = 0;
     for (u16 t = 0; t < ts->numTile; t++) {
@@ -88,8 +90,14 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
             for (u8 s = 0; s < 32; s += 4) {
                 u8 px = (row >> s) & 0xF;
                 if (px != 0 && px != 15) {
-                    // Dá mais peso ao corpo colorido/cinza do que ao contorno escuro (índice 1)
-                    score += (px == 1) ? 1 : 4;
+                    // Calcula o brilho real (R + G + B) no formato VDP 0x0BGR
+                    u16 cor = *(palData + px);
+                    u8 r = (cor >> 1) & 0x7;
+                    u8 g = (cor >> 5) & 0x7;
+                    u8 b = (cor >> 9) & 0x7;
+                    u8 brilho = r + g + b;
+                    // Prioriza fortemente pixels do corpo (brilho >= 4) sobre o contorno preto
+                    score += (brilho >= 4) ? 8 : 1;
                 }
             }
         }
