@@ -19,7 +19,7 @@ void executarTelaFinal(u32 pontos) {
     }
 
     // Inicia a música da tela inicial na tela de Score e créditos
-    XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2, 1);
+    XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2);
 
     // Carrega a paleta e a arte da tela final (Gotty à esquerda + logo à direita)
     PAL_setPalette(PAL0, img_final.palette->data, CPU);
@@ -45,14 +45,14 @@ void executarTelaFinal(u32 pontos) {
 
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
         if (!XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2, 1);
+            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2);
         }
         SYS_doVBlankProcess();
     }
 
     while (TRUE) {
         if (!XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2, 1);
+            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2);
         }
 
         timerPisca++;
@@ -75,7 +75,7 @@ void executarTelaFinal(u32 pontos) {
     // Aguarda soltar START antes de iniciar a sequência de curiosidades
     while (JOY_readJoypad(JOY_1) & BUTTON_START) {
         if (!XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2, 1);
+            XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2);
         }
         SYS_doVBlankProcess();
     }
@@ -160,7 +160,7 @@ void executarTelaFinal(u32 pontos) {
         // Espera 5 segundos (300 frames a 60Hz) ou sai direto ao apertar A, B ou C
         for (u16 f = 0; f < 300; f++) {
             if (!XGM2_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
-                XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2, 1);
+                XGM2_playPCM(bgm_menu, sizeof(bgm_menu), SOUND_PCM_CH2);
             }
 
             if (JOY_readJoypad(JOY_1) & (BUTTON_A | BUTTON_B | BUTTON_C)) {
