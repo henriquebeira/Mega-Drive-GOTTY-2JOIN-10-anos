@@ -5,7 +5,7 @@ import numpy as np
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
-def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False, realcar_tiro_azul=False):
+def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
@@ -33,15 +33,6 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False, real
             arr[fg, 0] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
             arr[fg, 1] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
             arr[fg, 2] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
-        elif realcar_tiro_azul:
-            rgb = arr[fg].astype(np.float32)
-            lum = 0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]
-            nova = np.zeros_like(rgb)
-            nova[:, 0] = np.clip(lum * 0.45, 36, 252)
-            nova[:, 1] = np.clip(lum * 0.90 + 30, 108, 252)
-            nova[:, 2] = np.clip(lum * 1.15 + 60, 180, 252)
-            nova[lum > 210] = [252, 252, 252]
-            arr[fg] = nova.astype(np.uint8)
         else:
             rgb = arr[fg].astype(np.float32)
             rgb = np.clip((rgb - 128.0) * 1.12 + 128.0, 0, 255)
@@ -55,7 +46,7 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, marcar_borda_nareba=False, real
     )
     if marcar_borda_nareba:
         arr[fg & vizinho_fundo] = [36, 0, 36]
-    elif not realcar_tiro_azul:
+    else:
         pontinho_claro_borda = fg & vizinho_fundo & (arr[:, :, 0] > 180) & (arr[:, :, 1] > 180) & (arr[:, :, 2] > 180)
         arr[pontinho_claro_borda] = [36, 36, 36]
 
@@ -134,8 +125,7 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None):
         limpar_fundo_e_realcar(
             Image.open(f),
             modo_pneu=("Pneu" in f),
-            marcar_borda_nareba=("idle.png" in f or "run.png" in f),
-            realcar_tiro_azul=("tiros.png" in f)
+            marcar_borda_nareba=("idle.png" in f or "run.png" in f)
         )
         for f in existentes
     ]
@@ -143,7 +133,7 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None):
     if amostra_extra:
         for f in amostra_extra:
             if os.path.exists(f):
-                amostra.append(limpar_fundo_e_realcar(Image.open(f), realcar_tiro_azul=("tiros.png" in f)))
+                amostra.append(limpar_fundo_e_realcar(Image.open(f)))
     pal = gerar_paleta_16(amostra, tem_borda_dinamica=tem_nareba)
     for f, arr in zip(existentes, arrays):
         if salvar_apenas is None or f in salvar_apenas:
@@ -231,17 +221,22 @@ def otimizar_cenario(caminho):
     print(f"Cenário otimizado: {caminho}")
 
 if __name__ == "__main__":
+    # 1. PAL1: Narebinha + tiros (preserva o azul do tiro do Nareba e o vermelho fogo dos inimigos!)
     otimizar_grupo(
         ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"],
-        amostra_extra=["res/tiros.png", "res/tiros.png"]
+        amostra_extra=["res/tiros.png", "res/tiros.png", "res/tiros.png"]
     )
+    # 2. PAL2: Aranha + tiros (garante vermelho fogo na PAL2 sem sobrescrever tiros.png)
     otimizar_grupo(
         ["res/Aranha_32x32.png", "res/tiros.png"],
+        amostra_extra=["res/tiros.png", "res/tiros.png"],
         salvar_apenas=["res/Aranha_32x32.png"]
     )
+    # 3. PAL3: N64 + Disjuntor + tiros (garante vermelho fogo na PAL3 sem sobrescrever tiros.png)
     otimizar_grupo(
-        ["res/N64_24x24.png", "res/Disjuntor_48x32.png"],
-        amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"]
+        ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/tiros.png"],
+        amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png", "res/tiros.png"],
+        salvar_apenas=["res/N64_24x24.png", "res/Disjuntor_48x32.png"]
     )
     otimizar_grupo(["res/multiplicadores.png"])
     otimizar_grupo(["res/toasty.png"])
