@@ -85,7 +85,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
 
             pneu->ativo = FALSE;
             SPR_setVisibility(pneu->sprite, HIDDEN);
-            dispararEstilhacos(estilhacos, &spr_pneu, PAL3, pneu->x + 16, pneu->y + 16);
+            dispararEstilhacos(estilhacos, &spr_pneu, PAL1, pneu->x + 16, pneu->y + 16);
             XGM_startPlayPCM(SFX_EXPLOSAO_ID, 12, SOUND_PCM_CH4);
             *pontos += (4 * p->multiplicador);
             atualizarPlacar(*pontos);
