@@ -64,8 +64,8 @@ def gerar_paleta_16(lista_arrays, tem_borda_dinamica=False, incluir_fogo=False):
     todos_fg = np.vstack(fgs)
     tira = Image.fromarray(todos_fg.reshape(1, -1, 3).astype(np.uint8), "RGB")
 
-    # Reserva 2 slots fixos para vermelho/laranja fogo quando incluir_fogo=True
-    cores_fixas_fogo = [(252, 36, 0), (252, 144, 0)] if incluir_fogo else []
+    # 3 cores fixas de fogo (índices 1, 2 e 3 idênticos em PAL1, PAL2 e PAL3)
+    cores_fixas_fogo = [(216, 36, 0), (252, 144, 0), (252, 216, 36)] if incluir_fogo else []
     n_cores = (12 if tem_borda_dinamica else 13) - len(cores_fixas_fogo)
 
     quant = tira.quantize(colors=n_cores, method=Image.Quantize.MEDIANCUT)
@@ -145,19 +145,19 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, incluir_fog
             print(f"Sprite otimizado: {f}")
 
 if __name__ == "__main__":
-    # 1. PAL1: Narebinha, tiros e Pneu (índices 1 e 2 fixos em vermelho/laranja fogo)
+    # 1. PAL1: Narebinha, tiros e Pneu (índices 1, 2, 3 fixos em vermelho, laranja e amarelo fogo)
     otimizar_grupo(
         ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"],
         amostra_extra=["res/tiros.png", "res/tiros.png"],
         incluir_fogo=True
     )
-    # 2. PAL2: Aranha (índices 1 e 2 também fixos em vermelho/laranja fogo!)
+    # 2. PAL2: Aranha (índices 1, 2, 3 idênticos para a bola de fogo da Aranha)
     otimizar_grupo(
         ["res/Aranha_32x32.png"],
         salvar_apenas=["res/Aranha_32x32.png"],
         incluir_fogo=True
     )
-    # 3. PAL3: N64 e Disjuntor (índices 1 e 2 também fixos em vermelho/laranja fogo!)
+    # 3. PAL3: N64 e Disjuntor (índices 1, 2, 3 idênticos para o tiro do N64)
     otimizar_grupo(
         ["res/N64_24x24.png", "res/Disjuntor_48x32.png"],
         amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"],
