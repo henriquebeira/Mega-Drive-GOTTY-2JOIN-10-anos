@@ -24,7 +24,7 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
-// Ponta arredondada com contorno preto (D) + borda branca interna (F) (espelhada via vFlip na base!)
+// Ponta arredondada com contorno preto (D) + borda branca interna (F)
 static const u32 tileMolduraArredondada[8] = {
     0x00000000,
     0x00000000,
@@ -116,9 +116,9 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
-    // Topo arredondado (vFlip = FALSE) e Base arredondada espelhada (vFlip = TRUE)
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 37, 7);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  FALSE, tileBarraBase), 37, 20);
+    // Topo arredondado (vFlip = TRUE) e Base arredondada (vFlip = FALSE)
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  FALSE, tileBarraBase), 37, 7);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 37, 20);
 
     for (u8 i = 0; i < alturaTotal; i++) {
         u8 linhaY = 19 - i;
