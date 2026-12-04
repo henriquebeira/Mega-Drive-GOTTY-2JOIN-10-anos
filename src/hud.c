@@ -24,25 +24,25 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
-// --- TILES DA BARRA DE COMBO (E = borda preta externa, F = branco interno, 1/2/3 = fogo) ---
+// --- TILES DA BARRA DE COMBO ---
 static const u32 tileTopoEsq[8] = {
-    0xEEE00000, 0xEEEEE000, 0xFFFFEE00, 0xFFFFFEE0,
-    0xFFFFFFE0, 0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE
-};
-
-static const u32 tileTopoDir[8] = {
-    0x00000EEE, 0x000EEEEE, 0x00EEFFFF, 0x0EEFFFFF,
-    0x0EFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF
-};
-
-static const u32 tileBaseEsq[8] = {
     0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFE0,
     0xFFFFFEE0, 0xFFFFEE00, 0xEEEEE000, 0xEEE00000
 };
 
-static const u32 tileBaseDir[8] = {
+static const u32 tileTopoDir[8] = {
     0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0x0EFFFFFF,
     0x0EEFFFFF, 0x00EEFFFF, 0x000EEEEE, 0x00000EEE
+};
+
+static const u32 tileBaseEsq[8] = {
+    0xEEE00000, 0xEEEEE000, 0xFFFFEE00, 0xFFFFFEE0,
+    0xFFFFFFE0, 0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE
+};
+
+static const u32 tileBaseDir[8] = {
+    0x00000EEE, 0x000EEEEE, 0x00EEFFFF, 0x0EEFFFFF,
+    0x0EFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF
 };
 
 static const u32 tileVazioEsq[8] = {
@@ -55,14 +55,14 @@ static const u32 tileVazioDir[8] = {
     0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF
 };
 
-static const u32 tileCheio1Esq[8] = { 0x111111EE, 0x111111EE, 0x111111EE, 0x111111EE, 0x111111EE, 0x111111EE, 0x111111EE, 0x111111EE };
-static const u32 tileCheio1Dir[8] = { 0xEE111111, 0xEE111111, 0xEE111111, 0xEE111111, 0xEE111111, 0xEE111111, 0xEE111111, 0xEE111111 };
+static const u32 tileCheio1Esq[8] = { 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE };
+static const u32 tileCheio1Dir[8] = { 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444 };
 
-static const u32 tileCheio2Esq[8] = { 0x222222EE, 0x222222EE, 0x222222EE, 0x222222EE, 0x222222EE, 0x222222EE, 0x222222EE, 0x222222EE };
-static const u32 tileCheio2Dir[8] = { 0xEE222222, 0xEE222222, 0xEE222222, 0xEE222222, 0xEE222222, 0xEE222222, 0xEE222222, 0xEE222222 };
+static const u32 tileCheio2Esq[8] = { 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE };
+static const u32 tileCheio2Dir[8] = { 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555 };
 
-static const u32 tileCheio3Esq[8] = { 0x333333EE, 0x333333EE, 0x333333EE, 0x333333EE, 0x333333EE, 0x333333EE, 0x333333EE, 0x333333EE };
-static const u32 tileCheio3Dir[8] = { 0xEE333333, 0xEE333333, 0xEE333333, 0xEE333333, 0xEE333333, 0xEE333333, 0xEE333333, 0xEE333333 };
+static const u32 tileCheio3Esq[8] = { 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE };
+static const u32 tileCheio3Dir[8] = { 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666 };
 
 void inicializarFonteHUD(void) {
     tileHudBase = TILE_SYSTEM_INDEX - 16;
@@ -150,9 +150,9 @@ void atualizarBarraCombo(Player* p) {
         u8 linhaY = 19 - i;
         u16 offset = 4; // Vazio
         if (i < blocosCheios) {
-            if (i < 4)      offset = 6;  // Base (vermelho)
-            else if (i < 8) offset = 8;  // Meio (laranja)
-            else            offset = 10; // Topo (amarelo ouro)
+            if (i < 4)      offset = 6;  // Base
+            else if (i < 8) offset = 8;  // Meio
+            else            offset = 10; // Topo
         }
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset),     36, linhaY);
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
