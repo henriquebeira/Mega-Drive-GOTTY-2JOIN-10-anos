@@ -63,7 +63,8 @@ void atualizarSomDanoPSG(void) {
 #define SET_ROW(arr, i, val) (*(arr + (i)) = (val))
 #define GET_ROW(arr, i) (*(arr + (i)))
 
-static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
+// Carrega 4 tiles (16x16) dedicados para cada inimigo (tile 0 preenchido + tiles 1..3 vazios)
+static void carregarTileRealDoInimigo(u16 tileBase4, const SpriteDefinition* spriteDef) {
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
 
@@ -109,17 +110,19 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         SET_ROW(tiles, l, GET_ROW(src, l) & GET_ROW(mascara, l));
     }
 
-    VDP_loadTileData(tiles, tileBase, 1, CPU);
+    VDP_loadTileData(tiles, tileBase4, 4, CPU);
 }
 
 static u8 timerEstilhacos = 0;
 
 void inicializarEstilhacos(Estilhaco estilhacos[]) {
-    u16 base = TILE_SYSTEM_INDEX - 24;
-    carregarTileRealDoInimigo(base + 0, &spr_n64);
-    carregarTileRealDoInimigo(base + 1, &spr_aranha);
-    carregarTileRealDoInimigo(base + 2, &spr_disjuntor);
-    carregarTileRealDoInimigo(base + 3, &spr_pneu);
+    // Pré-carrega 4 blocos de 4 tiles (16 tiles total: TILE_SYSTEM_INDEX - 56 até -41)
+    // Assim os estilhaços nunca encostam na barra de combo (-40..-25) nem na fonte (-16..-1)!
+    u16 base = TILE_SYSTEM_INDEX - 56;
+    carregarTileRealDoInimigo(base + 0,  &spr_n64);
+    carregarTileRealDoInimigo(base + 4,  &spr_aranha);
+    carregarTileRealDoInimigo(base + 8,  &spr_disjuntor);
+    carregarTileRealDoInimigo(base + 12, &spr_pneu);
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
         estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, base), SPR_FLAG_AUTO_VISIBILITY);
@@ -134,10 +137,10 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
     static const bool hFlip[] = { FALSE, TRUE, FALSE, TRUE };
     static const bool vFlip[] = { FALSE, FALSE, TRUE, TRUE };
 
-    u16 tileEscolhido = TILE_SYSTEM_INDEX - 24;
-    if (spriteDef == &spr_aranha)         tileEscolhido += 1;
-    else if (spriteDef == &spr_disjuntor) tileEscolhido += 2;
-    else if (spriteDef == &spr_pneu)      tileEscolhido += 3;
+    u16 tileEscolhido = TILE_SYSTEM_INDEX - 56;
+    if (spriteDef == &spr_aranha)         tileEscolhido += 4;
+    else if (spriteDef == &spr_disjuntor) tileEscolhido += 8;
+    else if (spriteDef == &spr_pneu)      tileEscolhido += 12;
 
     timerEstilhacos = 14;
 
