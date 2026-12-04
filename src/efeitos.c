@@ -63,7 +63,6 @@ void atualizarSomDanoPSG(void) {
 #define SET_ROW(arr, i, val) (*(arr + (i)) = (val))
 #define GET_ROW(arr, i) (*(arr + (i)))
 
-// Extrai 1 tile real (8x8) do corpo principal (não-contorno) do sprite do inimigo
 static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
@@ -90,13 +89,11 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
             for (u8 s = 0; s < 32; s += 4) {
                 u8 px = (row >> s) & 0xF;
                 if (px != 0 && px != 15) {
-                    // Calcula o brilho real (R + G + B) no formato VDP 0x0BGR
                     u16 cor = *(palData + px);
                     u8 r = (cor >> 1) & 0x7;
                     u8 g = (cor >> 5) & 0x7;
                     u8 b = (cor >> 9) & 0x7;
                     u8 brilho = r + g + b;
-                    // Prioriza fortemente pixels do corpo (brilho >= 4) sobre o contorno preto
                     score += (brilho >= 4) ? 8 : 1;
                 }
             }
@@ -112,20 +109,21 @@ static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spri
         SET_ROW(tiles, l, GET_ROW(src, l) & GET_ROW(mascara, l));
     }
 
-    SYS_disableInts();
-    VDP_loadTileData(tiles, tileBase, 4, CPU);
-    SYS_enableInts();
+    VDP_loadTileData(tiles, tileBase, 1, CPU);
 }
 
 static u8 timerEstilhacos = 0;
 
 void inicializarEstilhacos(Estilhaco estilhacos[]) {
-    u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
-    carregarTileRealDoInimigo(tileEstilhacoBase, &spr_n64);
+    u16 base = TILE_SYSTEM_INDEX - 24;
+    carregarTileRealDoInimigo(base + 0, &spr_n64);
+    carregarTileRealDoInimigo(base + 1, &spr_aranha);
+    carregarTileRealDoInimigo(base + 2, &spr_disjuntor);
+    carregarTileRealDoInimigo(base + 3, &spr_pneu);
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
-        estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, tileEstilhacoBase), SPR_FLAG_AUTO_VISIBILITY);
-        SPR_setVRAMTileIndex(estilhacos[i].sprite, tileEstilhacoBase);
+        estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, base), SPR_FLAG_AUTO_VISIBILITY);
+        SPR_setVRAMTileIndex(estilhacos[i].sprite, base);
         SPR_setVisibility(estilhacos[i].sprite, HIDDEN);
     }
 }
@@ -135,9 +133,12 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
     static const s8 velY[] = { -3, -3,  1,  1 };
     static const bool hFlip[] = { FALSE, TRUE, FALSE, TRUE };
     static const bool vFlip[] = { FALSE, FALSE, TRUE, TRUE };
-    u16 tileEstilhacoBase = TILE_SYSTEM_INDEX - 24;
 
-    carregarTileRealDoInimigo(tileEstilhacoBase, spriteDef);
+    u16 tileEscolhido = TILE_SYSTEM_INDEX - 24;
+    if (spriteDef == &spr_aranha)         tileEscolhido += 1;
+    else if (spriteDef == &spr_disjuntor) tileEscolhido += 2;
+    else if (spriteDef == &spr_pneu)      tileEscolhido += 3;
+
     timerEstilhacos = 14;
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
@@ -147,7 +148,7 @@ void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDe
         estilhacos[i].vy = velY[i];
 
         SPR_setPalette(estilhacos[i].sprite, paleta);
-        SPR_setVRAMTileIndex(estilhacos[i].sprite, tileEstilhacoBase);
+        SPR_setVRAMTileIndex(estilhacos[i].sprite, tileEscolhido);
         SPR_setHFlip(estilhacos[i].sprite, hFlip[i]);
         SPR_setVFlip(estilhacos[i].sprite, vFlip[i]);
         SPR_setPosition(estilhacos[i].sprite, estilhacos[i].x, estilhacos[i].y);
