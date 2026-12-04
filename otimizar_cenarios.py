@@ -5,10 +5,30 @@ import numpy as np
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
+def ajustar_proporcao_megadrive(img, largura_alvo=320, altura_alvo=224):
+    w, h = img.size
+    if (w, h) == (largura_alvo, altura_alvo):
+        return img
+
+    # Mantém a altura alvo (224px) proporcionalmente e corta as bordas esquerda/direita
+    nova_largura = int(round(w * (altura_alvo / float(h))))
+    img_redim = img.resize((nova_largura, altura_alvo), Image.Resampling.LANCZOS)
+
+    if nova_largura > largura_alvo:
+        sobra_esq = (nova_largura - largura_alvo) // 2
+        img_redim = img_redim.crop((sobra_esq, 0, sobra_esq + largura_alvo, altura_alvo))
+    elif nova_largura < largura_alvo:
+        fundo = Image.new("RGB", (largura_alvo, altura_alvo), (0, 0, 0))
+        fundo.paste(img_redim, ((largura_alvo - nova_largura) // 2, 0))
+        img_redim = fundo
+
+    return img_redim
+
 def otimizar_cenario(caminho):
     if not os.path.exists(caminho):
         return
     img = Image.open(caminho).convert("RGB")
+    img = ajustar_proporcao_megadrive(img, 320, 224)
     eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
     if "titulo_01" in caminho:
@@ -32,7 +52,6 @@ def otimizar_cenario(caminho):
         ]
         arr_orig = np.array(img, dtype=np.int32)
 
-        # Uniformiza APENAS as letras azuis dentro da plaquinha dourada, ignorando o fundo roxo
         h, w, _ = arr_orig.shape
         y0, y1 = int(h * 0.68), int(h * 0.80)
         x0, x1 = int(w * 0.08), int(w * 0.92)
