@@ -24,39 +24,45 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
-// Metade esquerda da ponta arredondada (borda preta externa à esquerda e no topo, interior branco à direita)
-static const u32 tilePontaEsq[8] = {
-    0x00000DDD,
-    0x000DDDDD,
-    0x00DDFFFF,
-    0x0DDFFFFF,
-    0x0DFFFFFF,
-    0xDDFFFFFF,
-    0xDDFFFFFF,
-    0xDDFFFFFF
+// --- TILES EXPLÍCITOS DA BARRA DE COMBO (SEM FLIP, 100% SIMÉTRICOS) ---
+static const u32 tileTopoEsq[8] = {
+    0x00000DDD, 0x000DDDDD, 0x00DDFFFF, 0x0DDFFFFF,
+    0x0DFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF
 };
 
-// Metade esquerda do corpo vazio: borda preta de 2px à esquerda (DD) + interior branco puro (F)
+static const u32 tileTopoDir[8] = {
+    0xDDD00000, 0xDDDDD000, 0xFFFFDD00, 0xFFFFFDD0,
+    0xFFFFFFD0, 0xFFFFFFDD, 0xFFFFFFDD, 0xFFFFFFDD
+};
+
+static const u32 tileBaseEsq[8] = {
+    0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF, 0x0DFFFFFF,
+    0x0DDFFFFF, 0x00DDFFFF, 0x000DDDDD, 0x00000DDD
+};
+
+static const u32 tileBaseDir[8] = {
+    0xFFFFFFDD, 0xFFFFFFDD, 0xFFFFFFDD, 0xFFFFFFD0,
+    0xFFFFFDD0, 0xFFFFDD00, 0xDDDDD000, 0xDDD00000
+};
+
 static const u32 tileVazioEsq[8] = {
     0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF,
     0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF
 };
 
-// 3 tons de preenchimento (Base = 1, Meio = 2, Topo = 3) com borda preta de 2px à esquerda (DD)
-static const u32 tileCheioBaseEsq[8] = {
-    0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111,
-    0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111
+static const u32 tileVazioDir[8] = {
+    0xFFFFFFDD, 0xFFFFFFDD, 0xFFFFFFDD, 0xFFFFFFDD,
+    0xFFFFFFDD, 0xFFFFFFDD, 0xFFFFFFDD, 0xFFFFFFDD
 };
 
-static const u32 tileCheioMeioEsq[8] = {
-    0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222,
-    0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222
-};
+static const u32 tileCheio1Esq[8] = { 0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111 };
+static const u32 tileCheio1Dir[8] = { 0x111111DD, 0x111111DD, 0x111111DD, 0x111111DD, 0x111111DD, 0x111111DD, 0x111111DD, 0x111111DD };
 
-static const u32 tileCheioTopoEsq[8] = {
-    0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333,
-    0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333
-};
+static const u32 tileCheio2Esq[8] = { 0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222 };
+static const u32 tileCheio2Dir[8] = { 0x222222DD, 0x222222DD, 0x222222DD, 0x222222DD, 0x222222DD, 0x222222DD, 0x222222DD, 0x222222DD };
+
+static const u32 tileCheio3Esq[8] = { 0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333 };
+static const u32 tileCheio3Dir[8] = { 0x333333DD, 0x333333DD, 0x333333DD, 0x333333DD, 0x333333DD, 0x333333DD, 0x333333DD, 0x333333DD };
 
 void inicializarFonteHUD(void) {
     tileHudBase = TILE_SYSTEM_INDEX - 16;
@@ -107,18 +113,24 @@ void atualizarPlacar(u32 pontos) {
 }
 
 void inicializarTilesBarraCombo(void) {
-    u16 tileBarraBase = TILE_SYSTEM_INDEX - 29;
+    u16 b = TILE_SYSTEM_INDEX - 36;
 
-    VDP_loadTileData(tilePontaEsq,      tileBarraBase,     1, CPU);
-    VDP_loadTileData(tileVazioEsq,      tileBarraBase + 1, 1, CPU);
-    VDP_loadTileData(tileCheioBaseEsq,  tileBarraBase + 2, 1, CPU);
-    VDP_setTileMapXY(BG_A, 0, 36, 7);
-    VDP_loadTileData(tileCheioMeioEsq,  tileBarraBase + 3, 1, CPU);
-    VDP_loadTileData(tileCheioTopoEsq,  tileBarraBase + 4, 1, CPU);
+    VDP_loadTileData(tileTopoEsq,   b + 0,  1, CPU);
+    VDP_loadTileData(tileTopoDir,   b + 1,  1, CPU);
+    VDP_loadTileData(tileBaseEsq,   b + 2,  1, CPU);
+    VDP_loadTileData(tileBaseDir,   b + 3,  1, CPU);
+    VDP_loadTileData(tileVazioEsq,  b + 4,  1, CPU);
+    VDP_loadTileData(tileVazioDir,  b + 5,  1, CPU);
+    VDP_loadTileData(tileCheio1Esq, b + 6,  1, CPU);
+    VDP_loadTileData(tileCheio1Dir, b + 7,  1, CPU);
+    VDP_loadTileData(tileCheio2Esq, b + 8,  1, CPU);
+    VDP_loadTileData(tileCheio2Dir, b + 9,  1, CPU);
+    VDP_loadTileData(tileCheio3Esq, b + 10, 1, CPU);
+    VDP_loadTileData(tileCheio3Dir, b + 11, 1, CPU);
 }
 
 void atualizarBarraCombo(Player* p) {
-    u16 tileBarraBase = TILE_SYSTEM_INDEX - 29;
+    u16 b = TILE_SYSTEM_INDEX - 36;
 
     u8 alturaTotal = 12;
     u8 blocosCheios = 0;
@@ -129,25 +141,22 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
-    // SGDK v2.00: TILE_ATTR_FULL(pal, prio, hFlip, vFlip, tileIndex)
-    // Topo arredondado: col 36 sem flip, col 37 com hFlip = TRUE (3º parâmetro!)
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 36, 7);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  FALSE, tileBarraBase), 37, 7);
-
-    // Base arredondada: col 36 com vFlip = TRUE (4º parâmetro!), col 37 com hFlip = TRUE e vFlip = TRUE
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, TRUE,  tileBarraBase), 36, 20);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  TRUE,  tileBarraBase), 37, 20);
+    // Topo e Base arredondados sem flip
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 0), 36, 7);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 1), 37, 7);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 2), 36, 20);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 3), 37, 20);
 
     for (u8 i = 0; i < alturaTotal; i++) {
         u8 linhaY = 19 - i;
-        u16 tileIdx = tileBarraBase + 1;
+        u16 offset = 4; // Vazio
         if (i < blocosCheios) {
-            if (i < 4)      tileIdx = tileBarraBase + 2;
-            else if (i < 8) tileIdx = tileBarraBase + 3;
-            else            tileIdx = tileBarraBase + 4;
+            if (i < 4)      offset = 6;  // Base
+            else if (i < 8) offset = 8;  // Meio
+            else            offset = 10; // Topo
         }
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileIdx), 36, linhaY);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  FALSE, tileIdx), 37, linhaY);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset),     36, linhaY);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
     }
 
     if (p->multiplicador >= 2) {
