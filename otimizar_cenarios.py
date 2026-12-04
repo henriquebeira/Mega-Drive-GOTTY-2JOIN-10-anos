@@ -31,6 +31,14 @@ def otimizar_cenario(caminho):
             (255, 255, 255)
         ]
         arr_orig = np.array(img, dtype=np.int32)
+
+        # Uniformiza todos os pixels azulados dentro da faixa inferior ("GAME OF THE TEN YEARS!") em uma única cor
+        h, w, _ = arr_orig.shape
+        faixa_sub = arr_orig[int(h * 0.68):int(h * 0.85), :, :]
+        eh_azul_letra = (faixa_sub[:, :, 2] > faixa_sub[:, :, 0] + 20)
+        faixa_sub[eh_azul_letra] = [0, 36, 108]
+        arr_orig[int(h * 0.68):int(h * 0.85), :, :] = faixa_sub
+
         pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
         pixels = arr_orig.reshape(-1, 3)
         dists = np.sum((pixels[:, None, :] - pal_arr[None, :, :]) ** 2, axis=2)
