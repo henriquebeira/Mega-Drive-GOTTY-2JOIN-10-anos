@@ -58,19 +58,19 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
-    // Topo em Y = 6 (48px)
+    // Topo em Y = 7 (56px — 1 tile mais para baixo que antes)
     u16 offsetTopo = (blocosCheios >= alturaTotal) ? 2 : 0;
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo),     36, 6);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo + 1), 37, 6);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo),     36, 7);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo + 1), 37, 7);
 
-    // Base em Y = 17 (136px)
+    // Base em Y = 18 (144px)
     u16 offsetBase = (blocosCheios > 0) ? 6 : 4;
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase),     36, 17);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase + 1), 37, 17);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase),     36, 18);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase + 1), 37, 18);
 
-    // Corpo do meio de Y = 16 até Y = 7
+    // Corpo do meio de Y = 17 até Y = 8
     for (u8 i = 0; i < alturaTotal; i++) {
-        u8 linhaY = 16 - i;
+        u8 linhaY = 17 - i;
         u16 offset = 8; // Vazio
         if (i < blocosCheios) {
             if (i < 3)      offset = 10; // Base
@@ -81,11 +81,11 @@ void atualizarBarraCombo(Player* p) {
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
     }
 
-    // Alinha o sprite do multiplicador (24x16px) centralizado sobre as colunas 36-37 (X=284) logo acima da barra (Y=26)
+    // Multiplicador colado logo acima do topo da barra (Y = 38px) e centralizado nas colunas 36-37 (X = 284)
     if (p->multiplicador >= 2) {
         SPR_setPalette(p->spriteMult, PAL3);
         SPR_setAnim(p->spriteMult, p->multiplicador - 2);
-        SPR_setPosition(p->spriteMult, 284, 26);
+        SPR_setPosition(p->spriteMult, 284, 38);
         SPR_setVisibility(p->spriteMult, VISIBLE);
     } else {
         SPR_setVisibility(p->spriteMult, HIDDEN);
