@@ -24,45 +24,34 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
-// --- TILES DA BARRA DE COMBO ---
-static const u32 tileTopoEsq[8] = {
-    0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFE0,
-    0xFFFFFEE0, 0xFFFFEE00, 0xEEEEE000, 0xEEE00000
-};
+// --- BARRA MAIS FINA (12px de largura total: 6px à esquerda + 6px à direita, com 2px transparentes nas pontas) ---
+// Topo vazio (F) e Topo cheio (6)
+static const u32 tileTopoVazioEsq[8] = { 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFE000, 0xFFFEE000, 0xFFEEE000, 0xEEE00000, 0x00000000 };
+static const u32 tileTopoVazioDir[8] = { 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x000EFFFF, 0x000EEFFF, 0x000EEEFF, 0x00000EEE, 0x00000000 };
 
-static const u32 tileTopoDir[8] = {
-    0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0x0EFFFFFF,
-    0x0EEFFFFF, 0x00EEFFFF, 0x000EEEEE, 0x00000EEE
-};
+static const u32 tileTopoCheioEsq[8] = { 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666E000, 0x666EE000, 0x66EEE000, 0xEEE00000, 0x00000000 };
+static const u32 tileTopoCheioDir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x000E6666, 0x000EE666, 0x000EEE66, 0x00000EEE, 0x00000000 };
 
-static const u32 tileBaseEsq[8] = {
-    0xEEE00000, 0xEEEEE000, 0xFFFFEE00, 0xFFFFFEE0,
-    0xFFFFFFE0, 0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE
-};
+// Base vazia (F) e Base cheia (4) -> elimina o espaço em branco embaixo da barra!
+static const u32 tileBaseVazioEsq[8] = { 0x00000000, 0xEEE00000, 0xFFEEE000, 0xFFFEE000, 0xFFFFE000, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00 };
+static const u32 tileBaseVazioDir[8] = { 0x00000000, 0x00000EEE, 0x000EEEFF, 0x000EEFFF, 0x000EFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF };
 
-static const u32 tileBaseDir[8] = {
-    0x00000EEE, 0x000EEEEE, 0x00EEFFFF, 0x0EEFFFFF,
-    0x0EFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF
-};
+static const u32 tileBaseCheioEsq[8] = { 0x00000000, 0xEEE00000, 0x44EEE000, 0x444EE000, 0x4444E000, 0x4444EE00, 0x4444EE00, 0x4444EE00 };
+static const u32 tileBaseCheioDir[8] = { 0x00000000, 0x00000EEE, 0x000EEE44, 0x000EE444, 0x000E4444, 0x00EE4444, 0x00EE4444, 0x00EE4444 };
 
-static const u32 tileVazioEsq[8] = {
-    0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE,
-    0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE, 0xFFFFFFEE
-};
+// Corpo vazio (12px largura total)
+static const u32 tileVazioEsq[8] = { 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00 };
+static const u32 tileVazioDir[8] = { 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF };
 
-static const u32 tileVazioDir[8] = {
-    0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF,
-    0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF, 0xEEFFFFFF
-};
+// Corpo cheio em 3 faixas de cor (12px largura total)
+static const u32 tileCheio1Esq[8] = { 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00 };
+static const u32 tileCheio1Dir[8] = { 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444 };
 
-static const u32 tileCheio1Esq[8] = { 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE, 0x444444EE };
-static const u32 tileCheio1Dir[8] = { 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444, 0xEE444444 };
+static const u32 tileCheio2Esq[8] = { 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00 };
+static const u32 tileCheio2Dir[8] = { 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555 };
 
-static const u32 tileCheio2Esq[8] = { 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE, 0x555555EE };
-static const u32 tileCheio2Dir[8] = { 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555, 0xEE555555 };
-
-static const u32 tileCheio3Esq[8] = { 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE, 0x666666EE };
-static const u32 tileCheio3Dir[8] = { 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666, 0xEE666666 };
+static const u32 tileCheio3Esq[8] = { 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00 };
+static const u32 tileCheio3Dir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666 };
 
 void inicializarFonteHUD(void) {
     tileHudBase = TILE_SYSTEM_INDEX - 16;
@@ -113,24 +102,28 @@ void atualizarPlacar(u32 pontos) {
 }
 
 void inicializarTilesBarraCombo(void) {
-    u16 b = TILE_SYSTEM_INDEX - 36;
+    u16 b = TILE_SYSTEM_INDEX - 40;
 
-    VDP_loadTileData(tileTopoEsq,   b + 0,  1, CPU);
-    VDP_loadTileData(tileTopoDir,   b + 1,  1, CPU);
-    VDP_loadTileData(tileBaseEsq,   b + 2,  1, CPU);
-    VDP_loadTileData(tileBaseDir,   b + 3,  1, CPU);
-    VDP_loadTileData(tileVazioEsq,  b + 4,  1, CPU);
-    VDP_loadTileData(tileVazioDir,  b + 5,  1, CPU);
-    VDP_loadTileData(tileCheio1Esq, b + 6,  1, CPU);
-    VDP_loadTileData(tileCheio1Dir, b + 7,  1, CPU);
-    VDP_loadTileData(tileCheio2Esq, b + 8,  1, CPU);
-    VDP_loadTileData(tileCheio2Dir, b + 9,  1, CPU);
-    VDP_loadTileData(tileCheio3Esq, b + 10, 1, CPU);
-    VDP_loadTileData(tileCheio3Dir, b + 11, 1, CPU);
+    VDP_loadTileData(tileTopoVazioEsq, b + 0,  1, CPU);
+    VDP_loadTileData(tileTopoVazioDir, b + 1,  1, CPU);
+    VDP_loadTileData(tileTopoCheioEsq, b + 2,  1, CPU);
+    VDP_loadTileData(tileTopoCheioDir, b + 3,  1, CPU);
+    VDP_loadTileData(tileBaseVazioEsq, b + 4,  1, CPU);
+    VDP_loadTileData(tileBaseVazioDir, b + 5,  1, CPU);
+    VDP_loadTileData(tileBaseCheioEsq, b + 6,  1, CPU);
+    VDP_loadTileData(tileBaseCheioDir, b + 7,  1, CPU);
+    VDP_loadTileData(tileVazioEsq,     b + 8,  1, CPU);
+    VDP_loadTileData(tileVazioDir,     b + 9,  1, CPU);
+    VDP_loadTileData(tileCheio1Esq,    b + 10, 1, CPU);
+    VDP_loadTileData(tileCheio1Dir,    b + 11, 1, CPU);
+    VDP_loadTileData(tileCheio2Esq,    b + 12, 1, CPU);
+    VDP_loadTileData(tileCheio2Dir,    b + 13, 1, CPU);
+    VDP_loadTileData(tileCheio3Esq,    b + 14, 1, CPU);
+    VDP_loadTileData(tileCheio3Dir,    b + 15, 1, CPU);
 }
 
 void atualizarBarraCombo(Player* p) {
-    u16 b = TILE_SYSTEM_INDEX - 36;
+    u16 b = TILE_SYSTEM_INDEX - 40;
 
     u8 alturaTotal = 12;
     u8 blocosCheios = 0;
@@ -141,18 +134,23 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 0), 36, 7);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 1), 37, 7);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 2), 36, 20);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + 3), 37, 20);
+    // Topo (Y = 7): preenche quando a barra estiver cheia até o topo
+    u16 offsetTopo = (blocosCheios >= alturaTotal) ? 2 : 0;
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo),     36, 7);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo + 1), 37, 7);
+
+    // Base (Y = 20): preenche imediatamente assim que houver qualquer avanço na barra (sem espaço branco embaixo!)
+    u16 offsetBase = (blocosCheios > 0) ? 6 : 4;
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase),     36, 20);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase + 1), 37, 20);
 
     for (u8 i = 0; i < alturaTotal; i++) {
         u8 linhaY = 19 - i;
-        u16 offset = 4; // Vazio
+        u16 offset = 8; // Vazio
         if (i < blocosCheios) {
-            if (i < 4)      offset = 6;  // Base
-            else if (i < 8) offset = 8;  // Meio
-            else            offset = 10; // Topo
+            if (i < 4)      offset = 10; // Base
+            else if (i < 8) offset = 12; // Meio
+            else            offset = 14; // Topo
         }
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset),     36, linhaY);
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
