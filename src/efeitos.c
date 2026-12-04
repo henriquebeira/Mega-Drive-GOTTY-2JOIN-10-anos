@@ -63,8 +63,7 @@ void atualizarSomDanoPSG(void) {
 #define SET_ROW(arr, i, val) (*(arr + (i)) = (val))
 #define GET_ROW(arr, i) (*(arr + (i)))
 
-// Carrega 4 tiles (16x16) dedicados para cada inimigo (tile 0 preenchido + tiles 1..3 vazios)
-static void carregarTileRealDoInimigo(u16 tileBase4, const SpriteDefinition* spriteDef) {
+static void carregarTileRealDoInimigo(u16 tileBase4, const SpriteDefinition* spriteDef, bool priorizarClaro) {
     u32 tiles[N_TILES_ESTILHACO];
     memset(tiles, 0, sizeof(tiles));
 
@@ -90,12 +89,16 @@ static void carregarTileRealDoInimigo(u16 tileBase4, const SpriteDefinition* spr
             for (u8 s = 0; s < 32; s += 4) {
                 u8 px = (row >> s) & 0xF;
                 if (px != 0 && px != 15) {
-                    u16 cor = *(palData + px);
-                    u8 r = (cor >> 1) & 0x7;
-                    u8 g = (cor >> 5) & 0x7;
-                    u8 b = (cor >> 9) & 0x7;
-                    u8 brilho = r + g + b;
-                    score += (brilho >= 4) ? 8 : 1;
+                    if (priorizarClaro) {
+                        u16 cor = *(palData + px);
+                        u8 r = (cor >> 1) & 0x7;
+                        u8 g = (cor >> 5) & 0x7;
+                        u8 b = (cor >> 9) & 0x7;
+                        u8 brilho = r + g + b;
+                        score += (brilho >= 4) ? 8 : 1;
+                    } else {
+                        score += 1;
+                    }
                 }
             }
         }
@@ -116,13 +119,11 @@ static void carregarTileRealDoInimigo(u16 tileBase4, const SpriteDefinition* spr
 static u8 timerEstilhacos = 0;
 
 void inicializarEstilhacos(Estilhaco estilhacos[]) {
-    // Pré-carrega 4 blocos de 4 tiles (16 tiles total: TILE_SYSTEM_INDEX - 56 até -41)
-    // Assim os estilhaços nunca encostam na barra de combo (-40..-25) nem na fonte (-16..-1)!
     u16 base = TILE_SYSTEM_INDEX - 56;
-    carregarTileRealDoInimigo(base + 0,  &spr_n64);
-    carregarTileRealDoInimigo(base + 4,  &spr_aranha);
-    carregarTileRealDoInimigo(base + 8,  &spr_disjuntor);
-    carregarTileRealDoInimigo(base + 12, &spr_pneu);
+    carregarTileRealDoInimigo(base + 0,  &spr_n64,       TRUE);
+    carregarTileRealDoInimigo(base + 4,  &spr_aranha,    TRUE);
+    carregarTileRealDoInimigo(base + 8,  &spr_disjuntor, FALSE);
+    carregarTileRealDoInimigo(base + 12, &spr_pneu,      FALSE);
 
     for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
         estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, base), SPR_FLAG_AUTO_VISIBILITY);
