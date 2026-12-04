@@ -2,7 +2,7 @@
 
 static u16 tileHudBase = 0;
 
-// Desenho dos números 0-9 usando apenas 'F' (índice 15 = branco puro)
+// Desenho dos números 0-9 usando 'F' (branco puro) com margem de 1px para receber o contorno preto
 static const u32 glyphsHUD[10][8] = {
     { 0x00FFFF00, 0x0FFFFFF0, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0x0FFFFFF0, 0x00FFFF00 },
     { 0x000FF000, 0x00FFFF00, 0x0FFFFF00, 0x00FFFF00, 0x00FFFF00, 0x00FFFF00, 0x0FFFFFF0, 0x0FFFFFF0 },
@@ -16,7 +16,7 @@ static const u32 glyphsHUD[10][8] = {
     { 0x0FFFFF00, 0xFFFFFFF0, 0xFFF00FFF, 0xFFFFFFF0, 0x00000FFF, 0x0F000FFF, 0xFFFFFFF0, 0x0FFFFF00 }
 };
 
-// Desenho das letras 'J', 'O', 'I', 'N' usando apenas 'F' (índice 15 = branco puro)
+// Desenho das letras 'J', 'O', 'I', 'N' usando 'F' (branco puro)
 static const u32 glyphsJOIN[4][8] = {
     { 0x000FFFF0, 0x0000FFF0, 0x0000FFF0, 0x0000FFF0, 0x0F00FFF0, 0xFFF0FFF0, 0x0FFFFF00, 0x00FFF000 },
     { 0x00FFFF00, 0x0FFFFFF0, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0x0FFFFFF0, 0x00FFFF00 },
@@ -24,14 +24,40 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
+// Adiciona contorno preto (índice E) nos pixels transparentes (0) vizinhos aos pixels brancos (F)
+static void carregarGlyphComContorno(const u32* src, u16 tileDest) {
+    u32 out[8];
+    for (u8 y = 0; y < 8; y++) {
+        u32 row = *(src + y);
+        u32 newRow = row;
+        for (u8 x = 0; x < 8; x++) {
+            u8 shift = (7 - x) * 4;
+            u8 px = (row >> shift) & 0xF;
+            if (px == 0) {
+                bool temBrancoVizinho = FALSE;
+                if (x > 0 && (((row >> (shift + 4)) & 0xF) == 0xF)) temBrancoVizinho = TRUE;
+                if (x < 7 && (((row >> (shift - 4)) & 0xF) == 0xF)) temBrancoVizinho = TRUE;
+                if (y > 0 && (((*(src + y - 1) >> shift) & 0xF) == 0xF)) temBrancoVizinho = TRUE;
+                if (y < 7 && (((*(src + y + 1) >> shift) & 0xF) == 0xF)) temBrancoVizinho = TRUE;
+
+                if (temBrancoVizinho) {
+                    newRow |= ((u32)0xE << shift);
+                }
+            }
+        }
+        *(out + y) = newRow;
+    }
+    VDP_loadTileData(out, tileDest, 1, CPU);
+}
+
 void inicializarFonteHUD(void) {
     tileHudBase = TILE_SYSTEM_INDEX - 16;
 
     for (u8 d = 0; d < 10; d++) {
-        VDP_loadTileData(glyphsHUD[d], tileHudBase + d, 1, CPU);
+        carregarGlyphComContorno(glyphsHUD[d], tileHudBase + d);
     }
     for (u8 c = 0; c < 4; c++) {
-        VDP_loadTileData(glyphsJOIN[c], tileHudBase + 10 + c, 1, CPU);
+        carregarGlyphComContorno(glyphsJOIN[c], tileHudBase + 10 + c);
     }
 }
 
