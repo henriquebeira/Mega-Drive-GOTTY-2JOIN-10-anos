@@ -32,12 +32,15 @@ def otimizar_cenario(caminho):
         ]
         arr_orig = np.array(img, dtype=np.int32)
 
-        # Uniformiza todos os pixels azulados dentro da faixa inferior ("GAME OF THE TEN YEARS!") em uma única cor
+        # Uniformiza APENAS as letras azuis dentro da plaquinha dourada, ignorando o fundo roxo
         h, w, _ = arr_orig.shape
-        faixa_sub = arr_orig[int(h * 0.68):int(h * 0.85), :, :]
-        eh_azul_letra = (faixa_sub[:, :, 2] > faixa_sub[:, :, 0] + 20)
+        y0, y1 = int(h * 0.68), int(h * 0.80)
+        x0, x1 = int(w * 0.08), int(w * 0.92)
+        faixa_sub = arr_orig[y0:y1, x0:x1, :]
+        eh_fundo_roxo = (faixa_sub[:, :, 0] < 65) & (faixa_sub[:, :, 1] < 25) & (faixa_sub[:, :, 2] < 130)
+        eh_azul_letra = (~eh_fundo_roxo) & (faixa_sub[:, :, 2] > faixa_sub[:, :, 0] + 15)
         faixa_sub[eh_azul_letra] = [0, 36, 108]
-        arr_orig[int(h * 0.68):int(h * 0.85), :, :] = faixa_sub
+        arr_orig[y0:y1, x0:x1, :] = faixa_sub
 
         pal_arr = np.array(paleta_16[1:15], dtype=np.int32)
         pixels = arr_orig.reshape(-1, 3)
