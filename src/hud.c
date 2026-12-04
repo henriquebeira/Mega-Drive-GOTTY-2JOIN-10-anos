@@ -24,38 +24,39 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
-// Ponta chanfrada arredondada com contorno preto (D) e interior branco (F)
-static const u32 tilePontaVazia[8] = {
-    0x00000000,
-    0x00000000,
-    0x00000000,
-    0x00DDDD00,
-    0x0DFFFFD0,
-    0xDFFFFFFD,
-    0xDFFFFFFD,
-    0xDFFFFFFD
+// Metade esquerda da ponta arredondada (16px de largura = 2 tiles espelhados via hFlip!)
+// Borda preta grossa (2px = DD) + interior branco puro (F) igual à arte original
+static const u32 tilePontaEsq[8] = {
+    0x00000DDD,
+    0x000DDDDD,
+    0x00DDFFFF,
+    0x0DDFFFFF,
+    0x0DFFFFFF,
+    0xDDFFFFFF,
+    0xDDFFFFFF,
+    0xDDFFFFFF
 };
 
-// Corpo vazio da barra: borda preta externa (D) e interior branco puro (F)
-static const u32 tileVazio[8] = {
-    0xDFFFFFFD, 0xDFFFFFFD, 0xDFFFFFFD, 0xDFFFFFFD,
-    0xDFFFFFFD, 0xDFFFFFFD, 0xDFFFFFFD, 0xDFFFFFFD
+// Metade esquerda do corpo vazio: borda preta de 2px (DD) + interior branco puro (F)
+static const u32 tileVazioEsq[8] = {
+    0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF,
+    0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF, 0xDDFFFFFF
 };
 
-// 3 faixas de cor para o preenchimento em degradê (Base quente -> Meio roxo/azul -> Topo ciano/azul)
-static const u32 tileCheioBase[8] = {
-    0xD222222D, 0xD222222D, 0xD222222D, 0xD222222D,
-    0xD222222D, 0xD222222D, 0xD222222D, 0xD222222D
+// 3 tons de preenchimento (Base rosa/vermelho = 1, Meio laranja/roxo = 2, Topo dourado/azul = 3)
+static const u32 tileCheioBaseEsq[8] = {
+    0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111,
+    0xDD111111, 0xDD111111, 0xDD111111, 0xDD111111
 };
 
-static const u32 tileCheioMeio[8] = {
-    0xD333333D, 0xD333333D, 0xD333333D, 0xD333333D,
-    0xD333333D, 0xD333333D, 0xD333333D, 0xD333333D
+static const u32 tileCheioMeioEsq[8] = {
+    0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222,
+    0xDD222222, 0xDD222222, 0xDD222222, 0xDD222222
 };
 
-static const u32 tileCheioTopo[8] = {
-    0xD999999D, 0xD999999D, 0xD999999D, 0xD999999D,
-    0xD999999D, 0xD999999D, 0xD999999D, 0xD999999D
+static const u32 tileCheioTopoEsq[8] = {
+    0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333,
+    0xDD333333, 0xDD333333, 0xDD333333, 0xDD333333
 };
 
 void inicializarFonteHUD(void) {
@@ -107,17 +108,17 @@ void atualizarPlacar(u32 pontos) {
 }
 
 void inicializarTilesBarraCombo(void) {
-    u16 tileBarraBase = TILE_SYSTEM_INDEX - 22;
+    u16 tileBarraBase = TILE_SYSTEM_INDEX - 29;
 
-    VDP_loadTileData(tilePontaVazia, tileBarraBase,     1, CPU);
-    VDP_loadTileData(tileVazio,      tileBarraBase + 1, 1, CPU);
-    VDP_loadTileData(tileCheioBase,  tileBarraBase + 2, 1, CPU);
-    VDP_loadTileData(tileCheioMeio,  tileBarraBase + 3, 1, CPU);
-    VDP_loadTileData(tileCheioTopo,  tileBarraBase + 4, 1, CPU);
+    VDP_loadTileData(tilePontaEsq,      tileBarraBase,     1, CPU);
+    VDP_loadTileData(tileVazioEsq,      tileBarraBase + 1, 1, CPU);
+    VDP_loadTileData(tileCheioBaseEsq,  tileBarraBase + 2, 1, CPU);
+    VDP_loadTileData(tileCheioMeioEsq,  tileBarraBase + 3, 1, CPU);
+    VDP_loadTileData(tileCheioTopoEsq,  tileBarraBase + 4, 1, CPU);
 }
 
 void atualizarBarraCombo(Player* p) {
-    u16 tileBarraBase = TILE_SYSTEM_INDEX - 22;
+    u16 tileBarraBase = TILE_SYSTEM_INDEX - 29;
 
     u8 alturaTotal = 12;
     u8 blocosCheios = 0;
@@ -128,19 +129,24 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
-    // Topo arredondado (vFlip = FALSE) e Base arredondada espelhada (vFlip = TRUE)
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 37, 7);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  FALSE, tileBarraBase), 37, 20);
+    // Topo arredondado (2 tiles: col 36 esquerda + col 37 direita espelhada)
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 36, 7);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, TRUE,  tileBarraBase), 37, 7);
+
+    // Base arredondada espelhada verticalmente (2 tiles: col 36 + col 37)
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  FALSE, tileBarraBase), 36, 20);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  TRUE,  tileBarraBase), 37, 20);
 
     for (u8 i = 0; i < alturaTotal; i++) {
         u8 linhaY = 19 - i;
         u16 tileIdx = tileBarraBase + 1;
         if (i < blocosCheios) {
-            if (i < 4)      tileIdx = tileBarraBase + 2; // Base quente
-            else if (i < 8) tileIdx = tileBarraBase + 3; // Meio dourado/roxo
-            else            tileIdx = tileBarraBase + 4; // Topo luminoso
+            if (i < 4)      tileIdx = tileBarraBase + 2;
+            else if (i < 8) tileIdx = tileBarraBase + 3;
+            else            tileIdx = tileBarraBase + 4;
         }
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileIdx), 37, linhaY);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileIdx), 36, linhaY);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, TRUE,  tileIdx), 37, linhaY);
     }
 
     if (p->multiplicador >= 2) {
