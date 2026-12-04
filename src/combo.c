@@ -1,181 +1,121 @@
 #include "jogo.h"
 
-HINTERRUPT_CALLBACK onHBlankToasty(void) {
-    PAL_setPalette(PAL3, spr_toasty.palette->data, CPU);
+static u8 ultimoMultVisivel = 0;
+
+// --- BARRA FINA (12px de largura total: 6px à esquerda + 6px à direita) ---
+static const u32 tileTopoVazioEsq[8] = { 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFE000, 0xFFFEE000, 0xFFEEE000, 0xEEE00000, 0x00000000 };
+static const u32 tileTopoVazioDir[8] = { 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x000EFFFF, 0x000EEFFF, 0x000EEEFF, 0x00000EEE, 0x00000000 };
+
+static const u32 tileTopoCheioEsq[8] = { 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666E000, 0x666EE000, 0x66EEE000, 0xEEE00000, 0x00000000 };
+static const u32 tileTopoCheioDir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x000E6666, 0x000EE666, 0x000EEE66, 0x00000EEE, 0x00000000 };
+
+static const u32 tileBaseVazioEsq[8] = { 0x00000000, 0xEEE00000, 0xFFEEE000, 0xFFFEE000, 0xFFFFE000, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00 };
+static const u32 tileBaseVazioDir[8] = { 0x00000000, 0x00000EEE, 0x000EEEFF, 0x000EEFFF, 0x000EFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF };
+
+static const u32 tileBaseCheioEsq[8] = { 0x00000000, 0xEEE00000, 0x44EEE000, 0x444EE000, 0x4444E000, 0x4444EE00, 0x4444EE00, 0x4444EE00 };
+static const u32 tileBaseCheioDir[8] = { 0x00000000, 0x00000EEE, 0x000EEE44, 0x000EE444, 0x000E4444, 0x00EE4444, 0x00EE4444, 0x00EE4444 };
+
+static const u32 tileVazioEsq[8] = { 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00 };
+static const u32 tileVazioDir[8] = { 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF };
+
+static const u32 tileCheio1Esq[8] = { 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00 };
+static const u32 tileCheio1Dir[8] = { 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444 };
+
+static const u32 tileCheio2Esq[8] = { 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00 };
+static const u32 tileCheio2Dir[8] = { 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555 };
+
+static const u32 tileCheio3Esq[8] = { 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00 };
+static const u32 tileCheio3Dir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666 };
+
+void inicializarTilesBarraCombo(void) {
+    u16 b = TILE_SYSTEM_INDEX - 40;
+    ultimoMultVisivel = 0;
+
+    VDP_loadTileData(tileTopoVazioEsq, b + 0,  1, CPU);
+    VDP_loadTileData(tileTopoVazioDir, b + 1,  1, CPU);
+    VDP_loadTileData(tileTopoCheioEsq, b + 2,  1, CPU);
+    VDP_loadTileData(tileTopoCheioDir, b + 3,  1, CPU);
+    VDP_loadTileData(tileBaseVazioEsq, b + 4,  1, CPU);
+    VDP_loadTileData(tileBaseVazioDir, b + 5,  1, CPU);
+    VDP_loadTileData(tileBaseCheioEsq, b + 6,  1, CPU);
+    VDP_loadTileData(tileBaseCheioDir, b + 7,  1, CPU);
+    VDP_loadTileData(tileVazioEsq,     b + 8,  1, CPU);
+    VDP_loadTileData(tileVazioDir,     b + 9,  1, CPU);
+    VDP_loadTileData(tileCheio1Esq,    b + 10, 1, CPU);
+    VDP_loadTileData(tileCheio1Dir,    b + 11, 1, CPU);
+    VDP_loadTileData(tileCheio2Esq,    b + 12, 1, CPU);
+    VDP_loadTileData(tileCheio2Dir,    b + 13, 1, CPU);
+    VDP_loadTileData(tileCheio3Esq,    b + 14, 1, CPU);
+    VDP_loadTileData(tileCheio3Dir,    b + 15, 1, CPU);
 }
 
-static u8 timerSomDanoPSG = 0;
+void atualizarBarraCombo(Player* p) {
+    u16 b = TILE_SYSTEM_INDEX - 40;
 
-void tocarSomDanoPSG(void) {
-    timerSomDanoPSG = 9;
+    u8 alturaTotal = 10;
+    u8 blocosCheios = 0;
 
-    PSG_setFrequency(0, 380);
-    PSG_setFrequency(1, 385);
-    PSG_setFrequency(2, 190);
+    if (p->multiplicador >= 8) {
+        blocosCheios = alturaTotal;
+    } else {
+        blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
+    }
 
-    PSG_setEnvelope(0, PSG_ENVELOPE_MAX);
-    PSG_setEnvelope(1, PSG_ENVELOPE_MAX);
-    PSG_setEnvelope(2, PSG_ENVELOPE_MAX);
+    // Topo em Y = 7 (56px)
+    u16 offsetTopo = (blocosCheios >= alturaTotal) ? 2 : 0;
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo),     36, 7);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo + 1), 37, 7);
 
-    PSG_setNoise(PSG_NOISE_TYPE_WHITE, PSG_NOISE_FREQ_CLOCK4);
-    PSG_setEnvelope(3, PSG_ENVELOPE_MAX);
-}
+    // Base em Y = 18 (144px)
+    u16 offsetBase = (blocosCheios > 0) ? 6 : 4;
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase),     36, 18);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase + 1), 37, 18);
 
-void atualizarSomDanoPSG(void) {
-    if (timerSomDanoPSG > 0) {
-        timerSomDanoPSG--;
+    // Corpo do meio de Y = 17 até Y = 8
+    for (u8 i = 0; i < alturaTotal; i++) {
+        u8 linhaY = 17 - i;
+        u16 offset = 8; // Vazio
+        if (i < blocosCheios) {
+            if (i < 3)      offset = 10; // Base
+            else if (i < 7) offset = 12; // Meio
+            else            offset = 14; // Topo
+        }
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset),     36, linhaY);
+        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
+    }
 
-        u16 freq = 50;
-        if (timerSomDanoPSG == 8)      freq = 280;
-        else if (timerSomDanoPSG == 7) freq = 200;
-        else if (timerSomDanoPSG == 6) freq = 140;
-        else if (timerSomDanoPSG == 5) freq = 100;
-        else if (timerSomDanoPSG == 4) freq = 75;
-        else if (timerSomDanoPSG == 3) freq = 55;
-
-        PSG_setFrequency(0, freq);
-        PSG_setFrequency(1, freq + 4);
-        PSG_setFrequency(2, freq / 2);
-
-        u8 env = (timerSomDanoPSG > 4) ? 0 : ((4 - timerSomDanoPSG) * 3);
-        if (env > 15) env = 15;
-
-        PSG_setEnvelope(0, env);
-        PSG_setEnvelope(1, env);
-        PSG_setEnvelope(2, env);
-
-        if (timerSomDanoPSG <= 4) {
-            PSG_setEnvelope(3, PSG_ENVELOPE_MIN);
+    if (p->multiplicador != ultimoMultVisivel) {
+        ultimoMultVisivel = p->multiplicador;
+        if (p->multiplicador >= 2) {
+            SPR_setPalette(p->spriteMult, PAL3);
+            SPR_setPriority(p->spriteMult, TRUE);
+            SPR_setDepth(p->spriteMult, SPR_MIN_DEPTH);
+            SPR_setAnim(p->spriteMult, p->multiplicador - 2);
+            SPR_setPosition(p->spriteMult, 284, 38);
+            SPR_setVisibility(p->spriteMult, VISIBLE);
         } else {
-            PSG_setEnvelope(3, env);
-        }
-
-        if (timerSomDanoPSG == 0) {
-            PSG_setEnvelope(0, PSG_ENVELOPE_MIN);
-            PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
-            PSG_setEnvelope(2, PSG_ENVELOPE_MIN);
-            PSG_setEnvelope(3, PSG_ENVELOPE_MIN);
+            SPR_setVisibility(p->spriteMult, HIDDEN);
         }
     }
 }
 
-#define N_TILES_ESTILHACO 32
-#define SET_ROW(arr, i, val) (*(arr + (i)) = (val))
-#define GET_ROW(arr, i) (*(arr + (i)))
-
-static void carregarTileRealDoInimigo(u16 tileBase, const SpriteDefinition* spriteDef) {
-    u32 tiles[N_TILES_ESTILHACO];
-    memset(tiles, 0, sizeof(tiles));
-
-    u32 mascara[8];
-    SET_ROW(mascara, 0, 0x00FFF000);
-    SET_ROW(mascara, 1, 0x0FFFFF00);
-    SET_ROW(mascara, 2, 0xFFFFFFF0);
-    SET_ROW(mascara, 3, 0xFFFFFFF0);
-    SET_ROW(mascara, 4, 0x0FFFFF00);
-    SET_ROW(mascara, 5, 0x00FFF000);
-    SET_ROW(mascara, 6, 0x000F0000);
-    SET_ROW(mascara, 7, 0x00000000);
-
-    const TileSet* ts = (*((*(spriteDef->animations))->frames))->tileset;
-    const u16* palData = spriteDef->palette->data;
-
-    u16 melhorTile = 0;
-    u16 melhorScore = 0;
-    for (u16 t = 0; t < ts->numTile; t++) {
-        u16 score = 0;
-        for (u8 l = 0; l < 8; l++) {
-            u32 row = *(ts->tiles + t * 8 + l);
-            for (u8 s = 0; s < 32; s += 4) {
-                u8 px = (row >> s) & 0xF;
-                if (px != 0 && px != 15) {
-                    u16 cor = *(palData + px);
-                    u8 r = (cor >> 1) & 0x7;
-                    u8 g = (cor >> 5) & 0x7;
-                    u8 b = (cor >> 9) & 0x7;
-                    u8 brilho = r + g + b;
-                    score += (brilho >= 4) ? 8 : 1;
-                }
-            }
-        }
-        if (score > melhorScore) {
-            melhorScore = score;
-            melhorTile = t;
+void registrarAbateCombo(Player* p) {
+    if (p->multiplicador < 8) {
+        p->killsNoNivel++;
+        if (p->killsNoNivel >= p->metaProximoNivel) {
+            p->multiplicador++;
+            p->killsNoNivel = 0;
+            p->metaProximoNivel = 2 + p->multiplicador;
+            XGM_startPlayPCM(SFX_TOASTY_ID, 15, SOUND_PCM_CH3);
+            p->timerToasty = 65;
         }
     }
-
-    const u32* src = ts->tiles + melhorTile * 8;
-    for (u8 l = 0; l < 8; l++) {
-        SET_ROW(tiles, l, GET_ROW(src, l) & GET_ROW(mascara, l));
-    }
-
-    VDP_loadTileData(tiles, tileBase, 1, CPU);
+    atualizarBarraCombo(p);
 }
 
-static u8 timerEstilhacos = 0;
-
-void inicializarEstilhacos(Estilhaco estilhacos[]) {
-    // Pré-carrega os 4 tiles de estilhaços UMA ÚNICA VEZ antes da fase começar (zero DMA/CPU na explosão!)
-    u16 base = TILE_SYSTEM_INDEX - 24;
-    carregarTileRealDoInimigo(base + 0, &spr_n64);
-    carregarTileRealDoInimigo(base + 1, &spr_aranha);
-    carregarTileRealDoInimigo(base + 2, &spr_disjuntor);
-    carregarTileRealDoInimigo(base + 3, &spr_pneu);
-
-    for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
-        estilhacos[i].sprite = SPR_addSpriteEx(&spr_tiros, 0, -16, TILE_ATTR_FULL(PAL3, TRUE, FALSE, FALSE, base), SPR_FLAG_AUTO_VISIBILITY);
-        SPR_setVRAMTileIndex(estilhacos[i].sprite, base);
-        SPR_setVisibility(estilhacos[i].sprite, HIDDEN);
-    }
-}
-
-void dispararEstilhacos(Estilhaco estilhacos[], const SpriteDefinition* spriteDef, u8 paleta, s16 centroX, s16 centroY) {
-    static const s8 velX[] = { -3,  3, -2,  2 };
-    static const s8 velY[] = { -3, -3,  1,  1 };
-    static const bool hFlip[] = { FALSE, TRUE, FALSE, TRUE };
-    static const bool vFlip[] = { FALSE, FALSE, TRUE, TRUE };
-
-    u16 tileEscolhido = TILE_SYSTEM_INDEX - 24;
-    if (spriteDef == &spr_aranha)         tileEscolhido += 1;
-    else if (spriteDef == &spr_disjuntor) tileEscolhido += 2;
-    else if (spriteDef == &spr_pneu)      tileEscolhido += 3;
-
-    timerEstilhacos = 14;
-
-    for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
-        estilhacos[i].x = centroX - 4;
-        estilhacos[i].y = centroY - 4;
-        estilhacos[i].vx = velX[i];
-        estilhacos[i].vy = velY[i];
-
-        SPR_setPalette(estilhacos[i].sprite, paleta);
-        SPR_setVRAMTileIndex(estilhacos[i].sprite, tileEscolhido);
-        SPR_setHFlip(estilhacos[i].sprite, hFlip[i]);
-        SPR_setVFlip(estilhacos[i].sprite, vFlip[i]);
-        SPR_setPosition(estilhacos[i].sprite, estilhacos[i].x, estilhacos[i].y);
-        SPR_setVisibility(estilhacos[i].sprite, VISIBLE);
-    }
-}
-
-void atualizarEstilhacos(Estilhaco estilhacos[]) {
-    if (timerEstilhacos > 0) {
-        timerEstilhacos--;
-
-        for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
-            estilhacos[i].x += estilhacos[i].vx;
-            estilhacos[i].y += estilhacos[i].vy;
-            estilhacos[i].vy++;
-
-            SPR_setPosition(estilhacos[i].sprite, estilhacos[i].x, estilhacos[i].y);
-            if (timerEstilhacos < 6) {
-                SPR_setVisibility(estilhacos[i].sprite, (timerEstilhacos % 2 == 0) ? VISIBLE : HIDDEN);
-            }
-        }
-
-        if (timerEstilhacos == 0) {
-            for (u8 i = 0; i < MAX_ESTILHACOS; i++) {
-                SPR_setVisibility(estilhacos[i].sprite, HIDDEN);
-            }
-        }
-    }
+void resetarCombo(Player* p) {
+    p->multiplicador = 1;
+    p->killsNoNivel = 0;
+    p->metaProximoNivel = 3;
+    atualizarBarraCombo(p);
 }
