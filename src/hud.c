@@ -24,20 +24,28 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
-// Tiles sólidos coloridos para desenhar a barra vertical no BG_A
+// Ponta arredondada com contorno preto (D) + borda branca interna (F) (espelhada via vFlip na base!)
+static const u32 tileMolduraArredondada[8] = {
+    0x00000000,
+    0x00000000,
+    0x00DDDD00,
+    0x0DFFFFD0,
+    0xDFEEEFFD,
+    0xDFEEEEFD,
+    0xDFEEEEFD,
+    0xDFEEEEFD
+};
+
+// Corpo vazio da barra com contorno preto (D) + borda branca (F) + interior escuro (E)
 static const u32 tileVazio[8] = {
-    0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF,
-    0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF, 0xFEEEEEEF
+    0xDFEEEEFD, 0xDFEEEEFD, 0xDFEEEEFD, 0xDFEEEEFD,
+    0xDFEEEEFD, 0xDFEEEEFD, 0xDFEEEEFD, 0xDFEEEEFD
 };
 
-static const u32 tileMoldura[8] = {
-    0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
-    0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF
-};
-
+// Corpo preenchido da barra com contorno preto (D) + borda branca (F) + preenchimento claro (9)
 static const u32 tileCheio[8] = {
-    0xF999999F, 0xF999999F, 0xF999999F, 0xF999999F,
-    0xF999999F, 0xF999999F, 0xF999999F, 0xF999999F
+    0xDF9999FD, 0xDF9999FD, 0xDF9999FD, 0xDF9999FD,
+    0xDF9999FD, 0xDF9999FD, 0xDF9999FD, 0xDF9999FD
 };
 
 void inicializarFonteHUD(void) {
@@ -91,9 +99,9 @@ void atualizarPlacar(u32 pontos) {
 void inicializarTilesBarraCombo(void) {
     u16 tileBarraBase = TILE_SYSTEM_INDEX - 20;
 
-    VDP_loadTileData(tileMoldura, tileBarraBase,     1, CPU);
-    VDP_loadTileData(tileVazio,   tileBarraBase + 1, 1, CPU);
-    VDP_loadTileData(tileCheio,   tileBarraBase + 2, 1, CPU);
+    VDP_loadTileData(tileMolduraArredondada, tileBarraBase,     1, CPU);
+    VDP_loadTileData(tileVazio,              tileBarraBase + 1, 1, CPU);
+    VDP_loadTileData(tileCheio,              tileBarraBase + 2, 1, CPU);
 }
 
 void atualizarBarraCombo(Player* p) {
@@ -108,8 +116,9 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
+    // Topo arredondado (vFlip = FALSE) e Base arredondada espelhada (vFlip = TRUE)
     VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 37, 7);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, tileBarraBase), 37, 20);
+    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, TRUE,  FALSE, tileBarraBase), 37, 20);
 
     for (u8 i = 0; i < alturaTotal; i++) {
         u8 linhaY = 19 - i;
