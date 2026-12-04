@@ -1,5 +1,7 @@
 #include "jogo.h"
 
+static u8 ultimoMultVisivel = 0;
+
 // --- BARRA FINA (12px de largura total: 6px à esquerda + 6px à direita) ---
 static const u32 tileTopoVazioEsq[8] = { 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFE000, 0xFFFEE000, 0xFFEEE000, 0xEEE00000, 0x00000000 };
 static const u32 tileTopoVazioDir[8] = { 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x000EFFFF, 0x000EEFFF, 0x000EEEFF, 0x00000EEE, 0x00000000 };
@@ -23,10 +25,11 @@ static const u32 tileCheio2Esq[8] = { 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555
 static const u32 tileCheio2Dir[8] = { 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555 };
 
 static const u32 tileCheio3Esq[8] = { 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00 };
-static const u32 tileCheio3Dir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666 };
+static const u32 tileCheio3Dir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x000E6666, 0x000EE666, 0x000EEE66, 0x00000EEE, 0x00000000 };
 
 void inicializarTilesBarraCombo(void) {
     u16 b = TILE_SYSTEM_INDEX - 40;
+    ultimoMultVisivel = 0;
 
     VDP_loadTileData(tileTopoVazioEsq, b + 0,  1, CPU);
     VDP_loadTileData(tileTopoVazioDir, b + 1,  1, CPU);
@@ -58,7 +61,7 @@ void atualizarBarraCombo(Player* p) {
         blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
     }
 
-    // Topo em Y = 7 (56px — 1 tile mais para baixo que antes)
+    // Topo em Y = 7 (56px)
     u16 offsetTopo = (blocosCheios >= alturaTotal) ? 2 : 0;
     VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo),     36, 7);
     VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo + 1), 37, 7);
@@ -81,14 +84,17 @@ void atualizarBarraCombo(Player* p) {
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
     }
 
-    // Multiplicador colado logo acima do topo da barra (Y = 38px) e centralizado nas colunas 36-37 (X = 284)
-    if (p->multiplicador >= 2) {
-        SPR_setPalette(p->spriteMult, PAL3);
-        SPR_setAnim(p->spriteMult, p->multiplicador - 2);
-        SPR_setPosition(p->spriteMult, 284, 38);
-        SPR_setVisibility(p->spriteMult, VISIBLE);
-    } else {
-        SPR_setVisibility(p->spriteMult, HIDDEN);
+    // Só troca animação/visibilidade do sprite quando o nível do multiplicador realmente mudar (evita piscar!)
+    if (p->multiplicador != ultimoMultVisivel) {
+        ultimoMultVisivel = p->multiplicador;
+        if (p->multiplicador >= 2) {
+            SPR_setPalette(p->spriteMult, PAL3);
+            SPR_setAnim(p->spriteMult, p->multiplicador - 2);
+            SPR_setPosition(p->spriteMult, 284, 38);
+            SPR_setVisibility(p->spriteMult, VISIBLE);
+        } else {
+            SPR_setVisibility(p->spriteMult, HIDDEN);
+        }
     }
 }
 
