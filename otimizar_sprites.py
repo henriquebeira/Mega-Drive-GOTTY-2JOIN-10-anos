@@ -5,7 +5,7 @@ import numpy as np
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
-def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False):
+def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=False):
     rgba = np.array(img.convert("RGBA"), dtype=np.int32)
     r, g, b, a = rgba[:, :, 0], rgba[:, :, 1], rgba[:, :, 2], rgba[:, :, 3]
 
@@ -45,6 +45,11 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False):
                         arr[y, x] = [252, 144, 0]
                     else:
                         arr[y, x] = [252, 216, 36]
+        elif modo_mult:
+            # Satura e escurece os números para saltarem contra a parede clara do galpão
+            rgb = arr[fg].astype(np.float32)
+            rgb = np.clip((rgb - 128.0) * 1.45 + 115.0, 0, 255)
+            arr[fg] = rgb.astype(np.uint8)
         else:
             rgb = arr[fg].astype(np.float32)
             rgb = np.clip((rgb - 128.0) * 1.12 + 128.0, 0, 255)
@@ -52,7 +57,14 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False):
             rgb[lum < 50] = np.clip(rgb[lum < 50] * 0.70, 0, 255)
             arr[fg] = rgb.astype(np.uint8)
 
-    if not modo_tiros:
+    if modo_mult:
+        # Borda externa de 1px em preto puro (36, 36, 36) nos multiplicadores (2x..8x) para contraste máximo!
+        vizinho_fundo = (
+            np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
+            np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
+        )
+        arr[fg & vizinho_fundo] = [36, 36, 36]
+    elif not modo_tiros:
         vizinho_fundo = (
             np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
             np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
@@ -92,8 +104,8 @@ def gerar_paleta_16(lista_arrays, cores_extras=None):
     while len(paleta_16) < 14:
         paleta_16.append((36, 36, 36))
 
-    paleta_16.append((252, 252, 252))  # Índice 14: branco fixo do sprite
-    paleta_16.append((255, 255, 255))  # Índice 15: reservado para o texto
+    paleta_16.append((252, 252, 252))
+    paleta_16.append((255, 255, 255))
     return paleta_16
 
 def salvar_indexado(arr, paleta_16, caminho_saida):
@@ -116,7 +128,7 @@ def salvar_indexado(arr, paleta_16, caminho_saida):
     out.putpalette(flat)
     out.save(caminho_saida, optimize=True)
 
-def otimizar_grupo(arquivos, amostra_extra=None, cores_extras=None):
+def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, cores_extras=None):
     existentes = [f for f in arquivos if os.path.exists(f)]
     if not existentes:
         return
@@ -124,7 +136,8 @@ def otimizar_grupo(arquivos, amostra_extra=None, cores_extras=None):
         limpar_fundo_e_realcar(
             Image.open(f),
             modo_pneu=("Pneu" in f),
-            modo_tiros=("tiros.png" in f)
+            modo_tiros=("tiros.png" in f),
+            modo_mult=("multiplicadores.png" in f)
         )
         for f in existentes
     ]
@@ -132,14 +145,19 @@ def otimizar_grupo(arquivos, amostra_extra=None, cores_extras=None):
     if amostra_extra:
         for f in amostra_extra:
             if os.path.exists(f):
-                amostra.append(limpar_fundo_e_realcar(Image.open(f), modo_tiros=("tiros.png" in f)))
+                amostra.append(limpar_fundo_e_realcar(
+                    Image.open(f),
+                    modo_tiros=("tiros.png" in f),
+                    modo_mult=("multiplicadores.png" in f)
+                ))
     pal = gerar_paleta_16(amostra, cores_extras=cores_extras)
     for f, arr in zip(existentes, arrays):
-        salvar_indexado(arr, pal, f)
-        print(f"Sprite otimizado: {f}")
+        if salvar_apenas is None or f in salvar_apenas:
+            salvar_indexado(arr, pal, f)
+            print(f"Sprite otimizado: {f}")
 
 if __name__ == "__main__":
-    # 1. PAL1: Narebinha (contorno preto uniforme), tiros e Pneu
+    # 1. PAL1: Narebinha, tiros e Pneu
     otimizar_grupo(
         ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"],
         amostra_extra=["res/tiros.png", "res/tiros.png"],
@@ -148,11 +166,10 @@ if __name__ == "__main__":
     # 2. PAL2: Aranha
     otimizar_grupo(["res/Aranha_32x32.png"])
 
-    # 3. PAL3: N64 e Disjuntor (contraste alto tanto para "ON" verde quanto para "OFF" vermelho!)
+    # 3. PAL3: N64, Disjuntor e Multiplicadores (indexados na MESMA paleta PAL3 + contorno preto!)
     otimizar_grupo(
-        ["res/N64_24x24.png", "res/Disjuntor_48x32.png"],
+        ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/multiplicadores.png"],
         amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"],
-        cores_extras=[(0, 72, 36), (108, 216, 144), (144, 0, 36), (252, 108, 108)]
+        cores_extras=[(0, 72, 36), (108, 216, 144), (180, 0, 36), (252, 180, 0)]
     )
-    otimizar_grupo(["res/multiplicadores.png"])
     otimizar_grupo(["res/toasty.png"])
