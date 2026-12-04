@@ -84,11 +84,12 @@ void atualizarBarraCombo(Player* p) {
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
     }
 
-    // Só troca animação/visibilidade do sprite quando o nível do multiplicador realmente mudar (evita piscar!)
     if (p->multiplicador != ultimoMultVisivel) {
         ultimoMultVisivel = p->multiplicador;
         if (p->multiplicador >= 2) {
             SPR_setPalette(p->spriteMult, PAL3);
+            SPR_setPriority(p->spriteMult, TRUE);
+            SPR_setDepth(p->spriteMult, SPR_MIN_DEPTH);
             SPR_setAnim(p->spriteMult, p->multiplicador - 2);
             SPR_setPosition(p->spriteMult, 284, 38);
             SPR_setVisibility(p->spriteMult, VISIBLE);
