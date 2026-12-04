@@ -2,7 +2,7 @@
 
 static u16 tileHudBase = 0;
 
-// Desenho dos números 0-9 usando 'F' (branco puro) com margem de 1px para receber o contorno preto
+// Desenho dos números 0-9 usando 'F' (branco puro)
 static const u32 glyphsHUD[10][8] = {
     { 0x00FFFF00, 0x0FFFFFF0, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0xFFF00FFF, 0x0FFFFFF0, 0x00FFFF00 },
     { 0x000FF000, 0x00FFFF00, 0x0FFFFF00, 0x00FFFF00, 0x00FFFF00, 0x00FFFF00, 0x0FFFFFF0, 0x0FFFFFF0 },
@@ -24,7 +24,7 @@ static const u32 glyphsJOIN[4][8] = {
     { 0xFF000FF0, 0xFFF00FFF, 0xFFFF0FFF, 0xFFFFFFFF, 0xFFF0FFFF, 0xFFF00FFF, 0xFFF00FFF, 0xFF000FF0 }
 };
 
-// Adiciona contorno preto (índice E) nos pixels transparentes (0) vizinhos aos pixels brancos (F)
+// Adiciona contorno preto (índice D = cor 29 da PAL1) nos pixels transparentes vizinhos aos pixels brancos (F)
 static void carregarGlyphComContorno(const u32* src, u16 tileDest) {
     u32 out[8];
     for (u8 y = 0; y < 8; y++) {
@@ -41,7 +41,7 @@ static void carregarGlyphComContorno(const u32* src, u16 tileDest) {
                 if (y < 7 && (((*(src + y + 1) >> shift) & 0xF) == 0xF)) temBrancoVizinho = TRUE;
 
                 if (temBrancoVizinho) {
-                    newRow |= ((u32)0xE << shift);
+                    newRow |= ((u32)0xD << shift);
                 }
             }
         }
@@ -62,6 +62,7 @@ void inicializarFonteHUD(void) {
 }
 
 void atualizarContadorEdicao(u16 edicao) {
+    PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
     PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
     if (edicao >= 100) {
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 1),  2, 1);
@@ -88,6 +89,7 @@ void atualizarContadorEdicao(u16 edicao) {
 }
 
 void atualizarPlacar(u32 pontos) {
+    PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
     PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
     if (pontos > 9999) pontos = 9999;
     u32 temp = pontos;
