@@ -50,13 +50,9 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
     if (p->x > 288) p->x = 288;
 
     if (movendoAgora && !p->andando) {
-        PAL_setPalette(PAL1, spr_run.palette->data, CPU);
-        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
         SPR_setDefinition(p->sprite, &spr_run);
         p->andando = TRUE;
     } else if (!movendoAgora && p->andando) {
-        PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
-        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
         SPR_setDefinition(p->sprite, &spr_idle);
         p->andando = FALSE;
     }
@@ -109,6 +105,7 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
 
     // Animação do Toasty no canto inferior direito
     if (p->timerToasty > 0) {
+        VDP_setHInterrupt(TRUE);
         p->timerToasty--;
         if (p->timerToasty > 45) {
             s16 posY = 224 - ((60 - p->timerToasty) * 3);
@@ -125,6 +122,7 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
 
         if (p->timerToasty == 0) {
             SPR_setVisibility(p->spriteToasty, HIDDEN);
+            VDP_setHInterrupt(FALSE);
         }
     }
 }
