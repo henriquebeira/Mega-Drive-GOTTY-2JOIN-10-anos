@@ -1,9 +1,14 @@
 #include "jogo.h"
 
 HINTERRUPT_CALLBACK onHBlankToasty(void) {
+    vu16 *pwctrl = (vu16*) VDP_CTRL_PORT;
     vu32 *plctrl = (vu32*) VDP_CTRL_PORT;
     vu32 *pldata = (vu32*) VDP_DATA_PORT;
     const u32 *src = (const u32*) spr_toasty.palette->data;
+
+    // Aguarda o exato início do próximo HBlank (bit 2 = HBlank flag)
+    // para que toda a cópia ocorra fora da área visível da tela
+    while ((*pwctrl & 0x0004) == 0);
 
     *plctrl = VDP_WRITE_CRAM_ADDR(96);
     *pldata = src[0];
