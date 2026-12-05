@@ -13,7 +13,7 @@ static const u32 glyphsHUD[10][8] = {
     { 0x00000000, 0x00FFFF00, 0x0FF00000, 0x0FFFFF00, 0x0FF00FF0, 0x0FF00FF0, 0x00FFFF00, 0x00000000 }, // 6
     { 0x00000000, 0x0FFFFFF0, 0x00000FF0, 0x0000FF00, 0x000FF000, 0x00FF0000, 0x00FF0000, 0x00000000 }, // 7
     { 0x00000000, 0x00FFFF00, 0x0FF00FF0, 0x00FFFF00, 0x0FF00FF0, 0x0FF00FF0, 0x00FFFF00, 0x00000000 }, // 8
-    { 0x00000000, 0x00FFFF00, 0x0FF00FF0, 0x0FFFFF00, 0x00000FF0, 0x00000FF0, 0x00FFFF00, 0x00000000 }  // 9
+    { 0x00000000, 0x00FFFF00, 0x0FF00FF0, 0x0FFFFF00, 0x00000FF0, 0x0000FF00, 0x00FFFF00, 0x00000000 }  // 9
 };
 
 // Desenho das letras 'J', 'O', 'I', 'N' em matriz 6x6 centralizada (contorno preto 100% fechado!)
@@ -62,8 +62,6 @@ void inicializarFonteHUD(void) {
 }
 
 void atualizarContadorEdicao(u16 edicao) {
-    PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
-    PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
     if (edicao >= 100) {
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 1),  2, 1);
         VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, TRUE, FALSE, TRUE, tileHudBase + 0),  3, 1);
@@ -89,8 +87,6 @@ void atualizarContadorEdicao(u16 edicao) {
 }
 
 void atualizarPlacar(u32 pontos) {
-    PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
-    PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
     if (pontos > 9999) pontos = 9999;
     u32 temp = pontos;
     for (s8 i = 3; i >= 0; i--) {
