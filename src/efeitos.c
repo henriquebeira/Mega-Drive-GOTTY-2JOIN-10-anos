@@ -1,7 +1,19 @@
 #include "jogo.h"
 
 HINTERRUPT_CALLBACK onHBlankToasty(void) {
-    PAL_setPalette(PAL3, spr_toasty.palette->data, CPU);
+    vu32 *plctrl = (vu32*) VDP_CTRL_PORT;
+    vu32 *pldata = (vu32*) VDP_DATA_PORT;
+    const u32 *src = (const u32*) spr_toasty.palette->data;
+
+    *plctrl = VDP_WRITE_CRAM_ADDR(96);
+    *pldata = src[0];
+    *pldata = src[1];
+    *pldata = src[2];
+    *pldata = src[3];
+    *pldata = src[4];
+    *pldata = src[5];
+    *pldata = src[6];
+    *pldata = src[7];
 }
 
 static u8 timerSomDanoPSG = 0;
