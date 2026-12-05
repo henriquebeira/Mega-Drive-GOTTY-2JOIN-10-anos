@@ -43,8 +43,6 @@ int main(bool hard)
         PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
         PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
 
-        SYS_setHIntCallback(onHBlankToasty);
-        VDP_setHIntCounter(163);
         VDP_setHInterrupt(FALSE);
 
         VDP_setTextPalette(PAL1);
@@ -92,7 +90,6 @@ int main(bool hard)
 
                     // Ao atingir 50 2JOIN, troca o cenário e faz o fade in garantido de 0,5s
                     if (edicao == 50) {
-                        VDP_setHInterrupt(FALSE);
                         VDP_clearPlane(BG_B, TRUE);
                         VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
                         PAL_fadeIn(0, 15, bg_gameplay2.palette->data, 30, FALSE);
@@ -114,15 +111,8 @@ int main(bool hard)
             }
 
             SYS_doVBlankProcess();
-
-            // Restaura a PAL3 já dentro do V-Blank (zero CRAM dots no topo da tela)
-            if (edicao < 100 && player.timerToasty > 0) {
-                PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
-                PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
-            }
         }
 
-        VDP_setHInterrupt(FALSE);
         PSG_setEnvelope(3, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(2, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
