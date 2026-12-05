@@ -83,12 +83,10 @@ void executarTelaInicial(void) {
 }
 
 void executarTelaTutorial(void) {
-    // Limpa os planos de forma síncrona (TRUE) antes de desenhar qualquer coisa
     VDP_clearPlane(BG_A, TRUE);
     VDP_clearPlane(BG_B, TRUE);
     VDP_clearTextArea(0, 0, 40, 28);
 
-    // Usa CPU em vez de DMA imediato para não corromper a CRAM/VRAM no meio do frame
     PAL_setPalette(PAL0, img_final.palette->data, CPU);
     VDP_setBackgroundColor(0);
     VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
@@ -107,7 +105,6 @@ void executarTelaTutorial(void) {
         SYS_doVBlankProcess();
     }
 
-    // Só redesenha/apaga o texto quando o estado mudar (evita escrita desnecessária na VRAM todo frame)
     u16 blinkTimer = 0;
     bool mostraTexto = TRUE;
     VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
