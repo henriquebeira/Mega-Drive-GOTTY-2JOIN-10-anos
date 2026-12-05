@@ -44,7 +44,7 @@ int main(bool hard)
         PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
 
         SYS_setHIntCallback(onHBlankToasty);
-        VDP_setHIntCounter(164);
+        VDP_setHIntCounter(163);
         VDP_setHInterrupt(FALSE);
 
         VDP_setTextPalette(PAL1);
