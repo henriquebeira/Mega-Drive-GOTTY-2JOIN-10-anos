@@ -39,15 +39,16 @@ int main(bool hard)
         u16 timerEdicao = 0;
 
         PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
-        PAL_setPalette(PAL2, spr_aranha.palette->data, DMA);
-        PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
+        PAL_setPalette(PAL2, spr_aranha.palette->data, CPU);
+        PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
         PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
 
         SYS_setHIntCallback(onHBlankToasty);
         VDP_setHIntCounter(164);
-        VDP_setHInterrupt(TRUE);
+        VDP_setHInterrupt(FALSE);
 
         VDP_setTextPalette(PAL1);
+        PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
         PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
         atualizarContadorEdicao(edicao);
@@ -96,8 +97,8 @@ int main(bool hard)
                         VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
                         PAL_fadeIn(0, 15, bg_gameplay2.palette->data, 30, FALSE);
                         PAL_setPalette(PAL0, bg_gameplay2.palette->data, CPU);
+                        PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
                         PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
-                        VDP_setHInterrupt(TRUE);
                     }
                 }
             }
@@ -109,14 +110,16 @@ int main(bool hard)
                 atualizarEstilhacos(estilhacos);
 
                 atualizarSomDanoPSG();
-                // Restaura a PAL3 no topo da tela (alterada abaixo de Y=164 pelo HBlank do Toasty)
-                PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
-                PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
-                PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
                 SPR_update();
             }
 
             SYS_doVBlankProcess();
+
+            // Restaura a PAL3 já dentro do V-Blank (zero CRAM dots no topo da tela)
+            if (edicao < 100 && player.timerToasty > 0) {
+                PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
+                PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
+            }
         }
 
         VDP_setHInterrupt(FALSE);
