@@ -105,7 +105,6 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
 
     // Animação do Toasty no canto inferior direito
     if (p->timerToasty > 0) {
-        VDP_setHInterrupt(TRUE);
         p->timerToasty--;
         if (p->timerToasty > 45) {
             s16 posY = 224 - ((60 - p->timerToasty) * 3);
@@ -122,7 +121,6 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
 
         if (p->timerToasty == 0) {
             SPR_setVisibility(p->spriteToasty, HIDDEN);
-            VDP_setHInterrupt(FALSE);
         }
     }
 }
