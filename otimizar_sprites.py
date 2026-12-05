@@ -183,8 +183,7 @@ if __name__ == "__main__":
     )
     otimizar_grupo(["res/Aranha_32x32.png"])
     otimizar_grupo(
-        ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/multiplicadores.png"],
-        amostra_extra=["res/Disjuntor_48x32.png", "res/Disjuntor_48x32.png"],
-        cores_extras=[(0, 72, 36), (108, 216, 144), (180, 0, 36), (252, 180, 0)]
+        ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/multiplicadores.png", "res/toasty.png"],
+        amostra_extra=["res/Disjuntor_48x32.png", "res/toasty.png"],
+        cores_extras=[(0, 72, 36), (108, 216, 144), (180, 0, 36), (252, 180, 0), (144, 36, 216)]
     )
-    otimizar_grupo(["res/toasty.png"], cores_extras=[(144, 36, 216)])
