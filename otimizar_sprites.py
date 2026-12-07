@@ -58,8 +58,10 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=Fal
                         arr[y, x] = [252, 216, 36]
         elif modo_mult:
             # Preserva exatamente os pixels originais da arte, apenas garantindo preto puro no contorno
-            lum = 0.299 * arr[fg, 0] + 0.587 * arr[fg, 1] + 0.114 * arr[fg, 2]
-            arr[fg & (lum < 30)] = [0, 0, 0]
+            sub = arr[fg]
+            lum = 0.299 * sub[:, 0] + 0.587 * sub[:, 1] + 0.114 * sub[:, 2]
+            sub[lum < 30] = [0, 0, 0]
+            arr[fg] = sub
         elif modo_toasty:
             # Limpa leves tons amarelados/rosados na camiseta branca e realça o roxo da borda
             rgb = arr[fg].astype(np.float32)
