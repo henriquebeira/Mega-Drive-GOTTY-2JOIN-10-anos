@@ -1,121 +1,133 @@
 #include "jogo.h"
 
-static u8 ultimoMultVisivel = 0;
+int main(bool hard)
+{
+    JOY_init();
+    SPR_init();
 
-// --- BARRA FINA (12px de largura total: 6px à esquerda + 6px à direita) ---
-static const u32 tileTopoVazioEsq[8] = { 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFE000, 0xFFFEE000, 0xFFEEE000, 0xEEE00000, 0x00000000 };
-static const u32 tileTopoVazioDir[8] = { 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x000EFFFF, 0x000EEFFF, 0x000EEEFF, 0x00000EEE, 0x00000000 };
+    XGM_setPCM(SFX_TIRO_ID, sfx_tiro, sizeof(sfx_tiro));
+    XGM_setPCM(BGM_MENU_ID, bgm_menu, sizeof(bgm_menu));
+    XGM_setPCM(BGM_JOGO_ID, bgm_jogo, sizeof(bgm_jogo));
+    XGM_setPCM(SFX_TOASTY_ID, sfx_toasty, sizeof(sfx_toasty));
+    XGM_setPCM(SFX_DANO_ID, sfx_dano, sizeof(sfx_dano));
+    XGM_setPCM(SFX_EXPLOSAO_ID, sfx_explosao, sizeof(sfx_explosao));
 
-static const u32 tileTopoCheioEsq[8] = { 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666E000, 0x666EE000, 0x66EEE000, 0xEEE00000, 0x00000000 };
-static const u32 tileTopoCheioDir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x000E6666, 0x000EE666, 0x000EEE66, 0x00000EEE, 0x00000000 };
+    while(TRUE)
+    {    
+        executarTelaInicial();
+        executarTelaTutorial();
+        SPR_reset();
+        inicializarFonteHUD();
 
-static const u32 tileBaseVazioEsq[8] = { 0x00000000, 0xEEE00000, 0xFFEEE000, 0xFFFEE000, 0xFFFFE000, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00 };
-static const u32 tileBaseVazioDir[8] = { 0x00000000, 0x00000EEE, 0x000EEEFF, 0x000EEFFF, 0x000EFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF };
+        // Os fundos _orig são os padrões; A + B + C + START ativa os alternativos
+        const Image* fundo1 = usarCenarioOrig ? &bg_gameplay  : &bg_gameplay_orig;
+        const Image* fundo2 = usarCenarioOrig ? &bg_gameplay2 : &bg_gameplay2_orig;
 
-static const u32 tileBaseCheioEsq[8] = { 0x00000000, 0xEEE00000, 0x44EEE000, 0x444EE000, 0x4444E000, 0x4444EE00, 0x4444EE00, 0x4444EE00 };
-static const u32 tileBaseCheioDir[8] = { 0x00000000, 0x00000EEE, 0x000EEE44, 0x000EE444, 0x000E4444, 0x00EE4444, 0x00EE4444, 0x00EE4444 };
+        // Desenha o fundo no plano BG_B usando a PAL0
+        VDP_clearPlane(BG_B, TRUE);
+        PAL_setPalette(PAL0, fundo1->palette->data, CPU);
+        VDP_setBackgroundColor(0);
+        VDP_drawImageEx(BG_B, fundo1, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+        SPR_initEx(260);
 
-static const u32 tileVazioEsq[8] = { 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00, 0xFFFFEE00 };
-static const u32 tileVazioDir[8] = { 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF, 0x00EEFFFF };
+        Inimigo n64[MAX_N64];
+        Inimigo aranha[MAX_ARANHA];
+        Inimigo disjuntor[MAX_DISJUNTOR];
+        Inimigo pneu;
+        Tiro tirosInimigo[MAX_TIROS_INIMIGO];
+        inicializarInimigos(n64, aranha, disjuntor, &pneu, tirosInimigo);
 
-static const u32 tileCheio1Esq[8] = { 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00, 0x4444EE00 };
-static const u32 tileCheio1Dir[8] = { 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444, 0x00EE4444 };
+        // --- INÍCIO DA FASE ---
+        u32 pontos = 0;
+        u16 edicao = 1;
+        u16 timerEdicao = 0;
 
-static const u32 tileCheio2Esq[8] = { 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00, 0x5555EE00 };
-static const u32 tileCheio2Dir[8] = { 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555, 0x00EE5555 };
+        PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
+        PAL_setPalette(PAL2, spr_aranha.palette->data, CPU);
+        PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
+        PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
 
-static const u32 tileCheio3Esq[8] = { 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00, 0x6666EE00 };
-static const u32 tileCheio3Dir[8] = { 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666, 0x00EE6666 };
+        VDP_setHInterrupt(FALSE);
 
-void inicializarTilesBarraCombo(void) {
-    u16 b = TILE_SYSTEM_INDEX - 40;
-    ultimoMultVisivel = 0;
+        VDP_setTextPalette(PAL1);
+        PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
+        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
-    VDP_loadTileData(tileTopoVazioEsq, b + 0,  1, CPU);
-    VDP_loadTileData(tileTopoVazioDir, b + 1,  1, CPU);
-    VDP_loadTileData(tileTopoCheioEsq, b + 2,  1, CPU);
-    VDP_loadTileData(tileTopoCheioDir, b + 3,  1, CPU);
-    VDP_loadTileData(tileBaseVazioEsq, b + 4,  1, CPU);
-    VDP_loadTileData(tileBaseVazioDir, b + 5,  1, CPU);
-    VDP_loadTileData(tileBaseCheioEsq, b + 6,  1, CPU);
-    VDP_loadTileData(tileBaseCheioDir, b + 7,  1, CPU);
-    VDP_loadTileData(tileVazioEsq,     b + 8,  1, CPU);
-    VDP_loadTileData(tileVazioDir,     b + 9,  1, CPU);
-    VDP_loadTileData(tileCheio1Esq,    b + 10, 1, CPU);
-    VDP_loadTileData(tileCheio1Dir,    b + 11, 1, CPU);
-    VDP_loadTileData(tileCheio2Esq,    b + 12, 1, CPU);
-    VDP_loadTileData(tileCheio2Dir,    b + 13, 1, CPU);
-    VDP_loadTileData(tileCheio3Esq,    b + 14, 1, CPU);
-    VDP_loadTileData(tileCheio3Dir,    b + 15, 1, CPU);
-}
+        atualizarContadorEdicao(edicao);
+        atualizarPlacar(pontos);
 
-void atualizarBarraCombo(Player* p) {
-    u16 b = TILE_SYSTEM_INDEX - 40;
+        Player player;
+        Tiro tiros[MAX_TIROS];
+        inicializarTilesBarraCombo();
+        inicializarPlayer(&player, tiros);
+        Estilhaco estilhacos[MAX_ESTILHACOS];
+        inicializarEstilhacos(estilhacos);
+        atualizarBarraCombo(&player);
+        XGM_startPlayPCM(BGM_JOGO_ID, 1, SOUND_PCM_CH2);
 
-    u8 alturaTotal = 10;
-    u8 blocosCheios = 0;
+        while(TRUE)
+        {
+            // Atalho de debug: segurar X + Y + Z + START avança direto para a tela de Score
+            u16 joyDebug = JOY_readJoypad(JOY_1);
+            if ((joyDebug & (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) ==
+                (BUTTON_X | BUTTON_Y | BUTTON_Z | BUTTON_START)) {
+                XGM_stopPlayPCM(SOUND_PCM_CH2);
+                break;
+            }
 
-    if (p->multiplicador >= 8) {
-        blocosCheios = alturaTotal;
-    } else {
-        blocosCheios = (p->killsNoNivel * alturaTotal) / p->metaProximoNivel;
-    }
+            // Encerra a fase somente quando a música acabar por completo
+            if (edicao > 2 && !XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+                break;
+            }
 
-    // Topo em Y = 7 (56px)
-    u16 offsetTopo = (blocosCheios >= alturaTotal) ? 2 : 0;
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo),     36, 7);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetTopo + 1), 37, 7);
+            timerEdicao++;
+            // Meio segundo (30 frames) antes do 50 2JOIN, escurece apenas o fundo (PAL0)
+            if (edicao == 49 && timerEdicao == 30) {
+                PAL_fadeOut(0, 15, 30, TRUE);
+            }
 
-    // Base em Y = 18 (144px)
-    u16 offsetBase = (blocosCheios > 0) ? 6 : 4;
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase),     36, 18);
-    VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offsetBase + 1), 37, 18);
+            if (timerEdicao >= 60) {
+                timerEdicao = 0;
+                if (edicao < 100) {
+                    edicao++;
+                    atualizarContadorEdicao(edicao);
 
-    // Corpo do meio de Y = 17 até Y = 8
-    for (u8 i = 0; i < alturaTotal; i++) {
-        u8 linhaY = 17 - i;
-        u16 offset = 8; // Vazio
-        if (i < blocosCheios) {
-            if (i < 3)      offset = 10; // Base
-            else if (i < 7) offset = 12; // Meio
-            else            offset = 14; // Topo
+                    // Ao atingir 50 2JOIN, troca o cenário e faz o fade in garantido de 0,5s
+                    if (edicao == 50) {
+                        VDP_clearPlane(BG_B, TRUE);
+                        VDP_drawImageEx(BG_B, fundo2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+                        PAL_fadeIn(0, 15, fundo2->palette->data, 30, FALSE);
+                        PAL_setPalette(PAL0, fundo2->palette->data, CPU);
+                        PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
+                        PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
+                    }
+                }
+            }
+
+            // Congela movimento, lógica e animações dos sprites ao atingir 100 2JOIN
+            if (edicao < 100) {
+                atualizarPlayerETiros(&player, tiros, n64, aranha, disjuntor, &pneu, estilhacos, &pontos);
+                atualizarInimigosETiros(n64, aranha, disjuntor, &pneu, tirosInimigo, &player, edicao);
+                atualizarEstilhacos(estilhacos);
+
+                atualizarSomDanoPSG();
+                SPR_update();
+            }
+
+            SYS_doVBlankProcess();
         }
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset),     36, linhaY);
-        VDP_setTileMapXY(BG_A, TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, b + offset + 1), 37, linhaY);
-    }
 
-    if (p->multiplicador != ultimoMultVisivel) {
-        ultimoMultVisivel = p->multiplicador;
-        if (p->multiplicador >= 2) {
-            SPR_setPalette(p->spriteMult, PAL1);
-            SPR_setPriority(p->spriteMult, TRUE);
-            SPR_setDepth(p->spriteMult, SPR_MIN_DEPTH);
-            SPR_setAnim(p->spriteMult, p->multiplicador - 2);
-            SPR_setPosition(p->spriteMult, 284, 38);
-            SPR_setVisibility(p->spriteMult, VISIBLE);
-        } else {
-            SPR_setVisibility(p->spriteMult, HIDDEN);
+        PSG_setEnvelope(3, PSG_ENVELOPE_MIN);
+        PSG_setEnvelope(2, PSG_ENVELOPE_MIN);
+        PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
+        PSG_setEnvelope(0, PSG_ENVELOPE_MIN);
+
+        while (XGM_isPlayingPCM(SOUND_PCM_CH2_MSK)) {
+            SYS_doVBlankProcess();
         }
-    }
-}
 
-void registrarAbateCombo(Player* p) {
-    if (p->multiplicador < 8) {
-        p->killsNoNivel++;
-        if (p->killsNoNivel >= p->metaProximoNivel) {
-            p->multiplicador++;
-            p->killsNoNivel = 0;
-            p->metaProximoNivel = 2 + p->multiplicador;
-            XGM_startPlayPCM(SFX_TOASTY_ID, 15, SOUND_PCM_CH3);
-            p->timerToasty = 65;
-        }
+        executarTelaFinal(pontos);
     }
-    atualizarBarraCombo(p);
-}
 
-void resetarCombo(Player* p) {
-    p->multiplicador = 1;
-    p->killsNoNivel = 0;
-    p->metaProximoNivel = 3;
-    atualizarBarraCombo(p);
+    return 0;
 }
