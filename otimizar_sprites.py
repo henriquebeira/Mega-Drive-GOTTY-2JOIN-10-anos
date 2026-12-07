@@ -172,28 +172,14 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, cores_extra
             print(f"Sprite otimizado: {f}")
 
 if __name__ == "__main__":
-    # PAL1: Player, tiros e pneu
+    # PAL1: Player, tiros, pneu e multiplicadores (usa os tons já existentes da PAL1 sem alterar o player)
     otimizar_grupo(
-        ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"],
+        ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png", "res/multiplicadores.png"],
         amostra_extra=["res/tiros.png", "res/tiros.png"],
         cores_extras=[(216, 36, 0), (252, 144, 0), (252, 216, 36)]
     )
-    # PAL2: Aranha + Multiplicadores originais (preservando todas as 7 cores + contorno + sombra)
-    otimizar_grupo(
-        ["res/Aranha_32x32.png", "res/multiplicadores.png"],
-        amostra_extra=["res/multiplicadores.png"],
-        cores_extras=[
-            (0, 0, 0),         # Contorno preto
-            (36, 36, 72),      # Sombra azul-escura
-            (252, 252, 36),    # 2X Amarelo
-            (252, 108, 0),     # 3X Laranja
-            (72, 108, 252),    # 4X Azul
-            (72, 216, 252),    # 5X Ciano
-            (108, 180, 36),    # 6X Verde
-            (36, 216, 144),    # 7X Verde-água
-            (144, 252, 0)      # 8X Verde-limão
-        ]
-    )
+    # PAL2: Aranha isolada com todas as suas cores originais intactas
+    otimizar_grupo(["res/Aranha_32x32.png"])
     # PAL3: N64, Disjuntor e Toasty
     otimizar_grupo(
         ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/toasty.png"],
