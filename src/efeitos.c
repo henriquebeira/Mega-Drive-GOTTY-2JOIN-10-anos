@@ -30,13 +30,14 @@ void tocarSomDanoPSG(void) {
     PSG_setFrequency(1, 385);
     PSG_setFrequency(2, 190);
 
-    // Volume reduzido (8 de 15, onde 0 = máximo e 15 = mudo no hardware PSG)
-    PSG_setEnvelope(0, 8);
-    PSG_setEnvelope(1, 9);
-    PSG_setEnvelope(2, 8);
+    // No SN76489 (PSG): 0 = volume máximo, 15 = mudo.
+    // Valor 3 reduz ~6 dB em relação ao máximo, deixando audível sem estourar.
+    PSG_setEnvelope(0, 3);
+    PSG_setEnvelope(1, 4);
+    PSG_setEnvelope(2, 3);
 
     PSG_setNoise(PSG_NOISE_TYPE_WHITE, PSG_NOISE_FREQ_CLOCK4);
-    PSG_setEnvelope(3, 9);
+    PSG_setEnvelope(3, 4);
 }
 
 void atualizarSomDanoPSG(void) {
@@ -55,8 +56,8 @@ void atualizarSomDanoPSG(void) {
         PSG_setFrequency(1, freq + 4);
         PSG_setFrequency(2, freq / 2);
 
-        // Atenuação progressiva suave (8 até 15 = mudo)
-        u8 env = 8 + (9 - timerSomDanoPSG);
+        // Mantém em 3 nos primeiros frames e atenua 3 -> 6 -> 9 -> 12 -> 15 no final
+        u8 env = (timerSomDanoPSG > 4) ? 3 : (3 + ((4 - timerSomDanoPSG) * 3));
         if (env > 15) env = 15;
 
         PSG_setEnvelope(0, env);
