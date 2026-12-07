@@ -91,7 +91,7 @@ void atualizarBarraCombo(Player* p) {
             SPR_setPriority(p->spriteMult, TRUE);
             SPR_setDepth(p->spriteMult, SPR_MIN_DEPTH);
             SPR_setAnim(p->spriteMult, p->multiplicador - 2);
-            SPR_setPosition(p->spriteMult, 284, 38);
+            SPR_setPosition(p->spriteMult, 284, 42);
             SPR_setVisibility(p->spriteMult, VISIBLE);
         } else {
             SPR_setVisibility(p->spriteMult, HIDDEN);
