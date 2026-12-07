@@ -1,12 +1,10 @@
 import os
 import wave
 import numpy as np
-from scipy.signal import butter, sosfilt, iirpeak, resample_poly
+from scipy.signal import butter, sosfilt, iirpeak, lfilter, resample_poly
 
 def aplicar_eq_presenca(data, fs, freq_hz, ganho_db, q=1.2):
-    # Filtro peaking bell suave usando iirpeak + mistura proporcional ao ganho
     b, a = iirpeak(freq_hz, q, fs=fs)
-    from scipy.signal import lfilter
     banda = lfilter(b, a, data)
     fator = (10.0 ** (ganho_db / 20.0)) - 1.0
     return data + banda * fator
@@ -88,10 +86,13 @@ if __name__ == "__main__":
     for bgm_menu in ["res/bgm_menu.wav", "res/touhou_cavaco_menu.wav"]:
         masterizar_wav_megadrive(bgm_menu, eh_musica=True, aplicar_fade_out=False, nivel_saida=0.72)
 
-    # BGM da gameplay (em 0.64 para dar espaço aos tiros, explosões e Toasty!, com fade-out nos últimos 1.5s)
+    # BGM da gameplay (em 0.64 para dar espaço aos efeitos, com fade-out nos últimos 1.5s)
     for bgm_jogo in ["res/bgm_jogo.wav", "res/touhou_cavaco_jogo.wav"]:
         masterizar_wav_megadrive(bgm_jogo, eh_musica=True, aplicar_fade_out=True, nivel_saida=0.64)
 
-    # Efeitos sonoros no topo da mix (0.96)
-    for sfx in ["res/laserShoot.wav", "res/toastyV3.wav", "res/hitHurt.wav", "res/explosion.wav"]:
+    # Tiro mais suave para não cansar nos disparos contínuos (0.68)
+    masterizar_wav_megadrive("res/laserShoot.wav", eh_musica=False, aplicar_fade_out=False, nivel_saida=0.68)
+
+    # Demais efeitos sonoros no topo da mix (0.96)
+    for sfx in ["res/toastyV3.wav", "res/hitHurt.wav", "res/explosion.wav"]:
         masterizar_wav_megadrive(sfx, eh_musica=False, aplicar_fade_out=False, nivel_saida=0.96)
