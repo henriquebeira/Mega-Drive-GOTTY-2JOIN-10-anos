@@ -57,9 +57,13 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=Fal
                     else:
                         arr[y, x] = [252, 216, 36]
         elif modo_mult:
-            rgb = arr[fg].astype(np.float32)
-            rgb = np.clip((rgb - 128.0) * 1.45 + 115.0, 0, 255)
-            arr[fg] = rgb.astype(np.uint8)
+            # Garante alto contraste: contorno escuro e miolo em amarelo ouro / laranja vibrante
+            lum = 0.299 * arr[fg, 0] + 0.587 * arr[fg, 1] + 0.114 * arr[fg, 2]
+            cores_mult = np.zeros_like(arr[fg])
+            cores_mult[lum < 85] = [36, 36, 36]
+            cores_mult[(lum >= 85) & (lum < 155)] = [252, 144, 0]
+            cores_mult[lum >= 155] = [252, 216, 36]
+            arr[fg] = cores_mult
         elif modo_toasty:
             # Limpa leves tons amarelados/rosados na camiseta branca e realça o roxo da borda
             rgb = arr[fg].astype(np.float32)
@@ -177,13 +181,13 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, cores_extra
 
 if __name__ == "__main__":
     otimizar_grupo(
-        ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"],
+        ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png", "res/multiplicadores.png"],
         amostra_extra=["res/tiros.png", "res/tiros.png"],
         cores_extras=[(216, 36, 0), (252, 144, 0), (252, 216, 36)]
     )
     otimizar_grupo(["res/Aranha_32x32.png"])
     otimizar_grupo(
-        ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/multiplicadores.png", "res/toasty.png"],
+        ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/toasty.png"],
         amostra_extra=["res/Disjuntor_48x32.png", "res/toasty.png"],
         cores_extras=[(0, 72, 36), (108, 216, 144), (180, 0, 36), (252, 180, 0), (144, 36, 216)]
     )
