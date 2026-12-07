@@ -5,10 +5,26 @@ import numpy as np
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
+def ajustar_resolucao_320x224(img):
+    alvo_w, alvo_h = 320, 224
+    w, h = img.size
+    if (w, h) == (alvo_w, alvo_h):
+        return img
+
+    escala = max(alvo_w / w, alvo_h / h)
+    novo_w = int(round(w * escala))
+    novo_h = int(round(h * escala))
+
+    img_redim = img.resize((novo_w, novo_h), Image.Resampling.LANCZOS)
+    esquerda = (novo_w - alvo_w) // 2
+    topo = (novo_h - alvo_h) // 2
+    return img_redim.crop((esquerda, topo, esquerda + alvo_w, topo + alvo_h))
+
 def otimizar_cenario(caminho):
     if not os.path.exists(caminho):
         return
     img = Image.open(caminho).convert("RGB")
+    img = ajustar_resolucao_320x224(img)
     eh_arte_chapada = ("tela_final" in caminho) or ("titulo_01" in caminho)
 
     if "titulo_01" in caminho:
@@ -101,6 +117,8 @@ if __name__ == "__main__":
         "res/titulo_01.png",
         "res/bg_gameplay.png",
         "res/bg_gameplay2.png",
+        "res/bg_gameplay_orig.png",
+        "res/bg_gameplay2_orig.png",
         "res/tela_final.png"
     ]:
         otimizar_cenario(tela)
