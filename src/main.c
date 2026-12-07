@@ -19,11 +19,15 @@ int main(bool hard)
         SPR_reset();
         inicializarFonteHUD();
 
-        // Desenha o fundo do galpão no plano BG_B usando a PAL0
+        // Seleciona os fundos originais caso A + B + C tenham sido segurados ao apertar START na tela inicial
+        const Image* fundo1 = usarCenarioOrig ? &bg_gameplay_orig  : &bg_gameplay;
+        const Image* fundo2 = usarCenarioOrig ? &bg_gameplay2_orig : &bg_gameplay2;
+
+        // Desenha o fundo da primeira metade no plano BG_B usando a PAL0
         VDP_clearPlane(BG_B, TRUE);
-        PAL_setPalette(PAL0, bg_gameplay.palette->data, CPU);
+        PAL_setPalette(PAL0, fundo1->palette->data, CPU);
         VDP_setBackgroundColor(0);
-        VDP_drawImageEx(BG_B, &bg_gameplay, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+        VDP_drawImageEx(BG_B, fundo1, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
         SPR_initEx(260);
 
         Inimigo n64[MAX_N64];
@@ -39,14 +43,15 @@ int main(bool hard)
         u16 timerEdicao = 0;
 
         PAL_setPalette(PAL1, spr_idle.palette->data, CPU);
-        PAL_setPalette(PAL2, spr_aranha.palette->data, CPU);
-        PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
+        PAL_setPalette(PAL2, spr_aranha.palette->data, DMA);
+        PAL_setPalette(PAL3, spr_disjuntor.palette->data, DMA);
         PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
 
-        VDP_setHInterrupt(FALSE);
+        SYS_setHIntCallback(onHBlankToasty);
+        VDP_setHIntCounter(164);
+        VDP_setHInterrupt(TRUE);
 
         VDP_setTextPalette(PAL1);
-        PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
         PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
 
         atualizarContadorEdicao(edicao);
@@ -90,12 +95,13 @@ int main(bool hard)
 
                     // Ao atingir 50 2JOIN, troca o cenário e faz o fade in garantido de 0,5s
                     if (edicao == 50) {
+                        VDP_setHInterrupt(FALSE);
                         VDP_clearPlane(BG_B, TRUE);
-                        VDP_drawImageEx(BG_B, &bg_gameplay2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
-                        PAL_fadeIn(0, 15, bg_gameplay2.palette->data, 30, FALSE);
-                        PAL_setPalette(PAL0, bg_gameplay2.palette->data, CPU);
-                        PAL_setColor(29, RGB24_TO_VDPCOLOR(0x000000));
+                        VDP_drawImageEx(BG_B, fundo2, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+                        PAL_fadeIn(0, 15, fundo2->palette->data, 30, FALSE);
+                        PAL_setPalette(PAL0, fundo2->palette->data, CPU);
                         PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
+                        VDP_setHInterrupt(TRUE);
                     }
                 }
             }
@@ -107,12 +113,17 @@ int main(bool hard)
                 atualizarEstilhacos(estilhacos);
 
                 atualizarSomDanoPSG();
+                // Restaura a PAL3 no topo da tela (alterada abaixo de Y=164 pelo HBlank do Toasty)
+                PAL_setPalette(PAL3, spr_disjuntor.palette->data, CPU);
+                PAL_setColor(49, RGB24_TO_VDPCOLOR(0xEE1111));
+                PAL_setColor(31, RGB24_TO_VDPCOLOR(0xFFFFFF));
                 SPR_update();
             }
 
             SYS_doVBlankProcess();
         }
 
+        VDP_setHInterrupt(FALSE);
         PSG_setEnvelope(3, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(2, PSG_ENVELOPE_MIN);
         PSG_setEnvelope(1, PSG_ENVELOPE_MIN);
