@@ -92,11 +92,13 @@ void executarTelaInicial(void) {
 }
 
 void executarTelaTutorial(void) {
-    VDP_clearPlane(BG_A, FALSE);
-    VDP_clearPlane(BG_B, FALSE);
+    VDP_clearPlane(BG_A, TRUE);
+    VDP_clearPlane(BG_B, TRUE);
+    VDP_clearTextArea(0, 0, 40, 28);
 
-    PAL_setPalette(PAL0, img_final.palette->data, DMA);
-    VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, DMA);
+    PAL_setPalette(PAL0, img_final.palette->data, CPU);
+    VDP_setBackgroundColor(0);
+    VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
 
     VDP_setTextPalette(PAL0);
     PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFCC00));
@@ -113,6 +115,9 @@ void executarTelaTutorial(void) {
     }
 
     u16 blinkTimer = 0;
+    bool mostraTexto = TRUE;
+    VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
+
     while (TRUE) {
         u16 joy = JOY_readJoypad(JOY_1);
         if (joy & BUTTON_START) {
@@ -120,10 +125,14 @@ void executarTelaTutorial(void) {
         }
 
         blinkTimer++;
-        if ((blinkTimer % 40) < 25) {
-            VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
-        } else {
-            VDP_clearText(15, 23, 24);
+        if (blinkTimer >= 25) {
+            blinkTimer = 0;
+            mostraTexto = !mostraTexto;
+            if (mostraTexto) {
+                VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
+            } else {
+                VDP_clearText(15, 23, 24);
+            }
         }
 
         SYS_doVBlankProcess();
@@ -132,4 +141,5 @@ void executarTelaTutorial(void) {
     XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
     VDP_clearPlane(BG_A, TRUE);
     VDP_clearPlane(BG_B, TRUE);
+    VDP_clearTextArea(0, 0, 40, 28);
 }
