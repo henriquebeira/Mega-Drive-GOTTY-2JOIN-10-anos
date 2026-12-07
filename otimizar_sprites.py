@@ -1,16 +1,13 @@
 import os
 from PIL import Image
 import numpy as np
-from gerar_multiplicadores import gerar_sprite_multiplicadores
 
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
 def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=False, modo_toasty=False):
-    if modo_mult:
-        img = gerar_sprite_multiplicadores()
-
     if modo_toasty and img.size != (64, 64):
+        # Mantém proporção original dentro de 64x64 sem borrar as bordas
         img = img.convert("RGBA")
         w, h = img.size
         escala = min(64.0 / w, 64.0 / h)
@@ -41,7 +38,7 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=Fal
     arr[fundo] = [0, 255, 0]
 
     fg = ~fundo
-    if np.any(fg) and not modo_mult:
+    if np.any(fg):
         if modo_pneu:
             lum = 0.299 * arr[fg, 0] + 0.587 * arr[fg, 1] + 0.114 * arr[fg, 2]
             arr[fg, 0] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
@@ -59,7 +56,12 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=Fal
                         arr[y, x] = [252, 144, 0]
                     else:
                         arr[y, x] = [252, 216, 36]
+        elif modo_mult:
+            # Preserva exatamente os pixels originais da arte, apenas garantindo preto puro no contorno
+            lum = 0.299 * arr[fg, 0] + 0.587 * arr[fg, 1] + 0.114 * arr[fg, 2]
+            arr[fg & (lum < 30)] = [0, 0, 0]
         elif modo_toasty:
+            # Limpa leves tons amarelados/rosados na camiseta branca e realça o roxo da borda
             rgb = arr[fg].astype(np.float32)
             branco_sujo = (rgb[:, 0] > 210) & (rgb[:, 1] > 210) & (rgb[:, 2] > 205)
             rgb[branco_sujo] = [252, 252, 252]
@@ -168,12 +170,29 @@ def otimizar_grupo(arquivos, amostra_extra=None, salvar_apenas=None, cores_extra
             print(f"Sprite otimizado: {f}")
 
 if __name__ == "__main__":
+    # PAL1: Player, tiros e pneu
     otimizar_grupo(
-        ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png", "res/multiplicadores.png"],
+        ["res/idle.png", "res/run.png", "res/tiros.png", "res/Pneu_32x24.png"],
         amostra_extra=["res/tiros.png", "res/tiros.png"],
         cores_extras=[(216, 36, 0), (252, 144, 0), (252, 216, 36)]
     )
-    otimizar_grupo(["res/Aranha_32x32.png"])
+    # PAL2: Aranha + Multiplicadores originais (preservando todas as 7 cores + contorno + sombra)
+    otimizar_grupo(
+        ["res/Aranha_32x32.png", "res/multiplicadores.png"],
+        amostra_extra=["res/multiplicadores.png"],
+        cores_extras=[
+            (0, 0, 0),         # Contorno preto
+            (36, 36, 72),      # Sombra azul-escura
+            (252, 252, 36),    # 2X Amarelo
+            (252, 108, 0),     # 3X Laranja
+            (72, 108, 252),    # 4X Azul
+            (72, 216, 252),    # 5X Ciano
+            (108, 180, 36),    # 6X Verde
+            (36, 216, 144),    # 7X Verde-água
+            (144, 252, 0)      # 8X Verde-limão
+        ]
+    )
+    # PAL3: N64, Disjuntor e Toasty
     otimizar_grupo(
         ["res/N64_24x24.png", "res/Disjuntor_48x32.png", "res/toasty.png"],
         amostra_extra=["res/Disjuntor_48x32.png", "res/toasty.png"],
