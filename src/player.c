@@ -103,19 +103,19 @@ void atualizarPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimigo aranh
     // Verifica todas as colisões em src/colisoes.c
     verificarColisoesPlayerETiros(p, tiros, n64, aranha, disjuntor, pneu, estilhacos, pontos);
 
-    // Animação do Toasty no canto inferior direito
+    // Animação do Toasty completo (64x64) no canto inferior direito até Y = 160
     if (p->timerToasty > 0) {
         p->timerToasty--;
-        if (p->timerToasty > 45) {
-            s16 posY = 224 - ((60 - p->timerToasty) * 3);
-            if (posY < 176) posY = 176;
+        if (p->timerToasty > 48) {
+            s16 posY = 224 - ((65 - p->timerToasty) * 4);
+            if (posY < 160) posY = 160;
             SPR_setPosition(p->spriteToasty, 240, posY);
             SPR_setVisibility(p->spriteToasty, VISIBLE);
-        } else if (p->timerToasty > 15) {
-            SPR_setPosition(p->spriteToasty, 240, 176);
+        } else if (p->timerToasty > 16) {
+            SPR_setPosition(p->spriteToasty, 240, 160);
             SPR_setVisibility(p->spriteToasty, VISIBLE);
         } else {
-            s16 posY = 176 + ((15 - p->timerToasty) * 3);
+            s16 posY = 160 + ((16 - p->timerToasty) * 4);
             SPR_setPosition(p->spriteToasty, 240, posY);
         }
 
