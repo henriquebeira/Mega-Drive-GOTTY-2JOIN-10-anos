@@ -24,6 +24,8 @@
 
 #define MAX_ESTILHACOS 4
 
+extern bool usarCenarioOrig;
+
 typedef struct {
     Sprite* sprite;
     s16 x;
@@ -32,7 +34,6 @@ typedef struct {
     bool olhandoDireita;
     u8 cooldownTiro;
     u16 timerPiscaDano;
-// Adicione dentro de typedef struct { ... } Player; no src/jogo.h:
     u8 multiplicador;     // 1 a 8
     u8 killsNoNivel;      // Quantos inimigos derrotou no nível atual do combo
     u8 metaProximoNivel;  // 4 para 2x, 6 para 3x, 8 para 4x...
