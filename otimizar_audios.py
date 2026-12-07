@@ -82,17 +82,18 @@ def masterizar_wav_megadrive(caminho, eh_musica=True, aplicar_fade_out=False, ni
     print(f"Áudio masterizado (Mega Drive 8-bit/14kHz ready): {caminho}")
 
 if __name__ == "__main__":
-    # BGM da tela inicial e tutorial
+    # BGM da tela inicial e tutorial (subiu de 0.72 para 0.84)
     for bgm_menu in ["res/bgm_menu.wav", "res/touhou_cavaco_menu.wav"]:
-        masterizar_wav_megadrive(bgm_menu, eh_musica=True, aplicar_fade_out=False, nivel_saida=0.72)
+        masterizar_wav_megadrive(bgm_menu, eh_musica=True, aplicar_fade_out=False, nivel_saida=0.84)
 
-    # BGM da gameplay (em 0.64 para dar espaço aos efeitos, com fade-out nos últimos 1.5s)
+    # BGM da gameplay (subiu de 0.64 para 0.78, com fade-out nos últimos 1.5s)
     for bgm_jogo in ["res/bgm_jogo.wav", "res/touhou_cavaco_jogo.wav"]:
-        masterizar_wav_megadrive(bgm_jogo, eh_musica=True, aplicar_fade_out=True, nivel_saida=0.64)
+        masterizar_wav_megadrive(bgm_jogo, eh_musica=True, aplicar_fade_out=True, nivel_saida=0.78)
 
-    # Tiro mais suave para não cansar nos disparos contínuos (0.68)
-    masterizar_wav_megadrive("res/laserShoot.wav", eh_musica=False, aplicar_fade_out=False, nivel_saida=0.68)
+    # Tiro e dano do Narebinha mais suaves na mix (0.68)
+    for sfx_suave in ["res/laserShoot.wav", "res/hitHurt.wav"]:
+        masterizar_wav_megadrive(sfx_suave, eh_musica=False, aplicar_fade_out=False, nivel_saida=0.68)
 
-    # Demais efeitos sonoros no topo da mix (0.96)
-    for sfx in ["res/toastyV3.wav", "res/hitHurt.wav", "res/explosion.wav"]:
-        masterizar_wav_megadrive(sfx, eh_musica=False, aplicar_fade_out=False, nivel_saida=0.96)
+    # Toasty e explosão no topo da mix (0.96)
+    for sfx_destaque in ["res/toastyV3.wav", "res/explosion.wav"]:
+        masterizar_wav_megadrive(sfx_destaque, eh_musica=False, aplicar_fade_out=False, nivel_saida=0.96)
