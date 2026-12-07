@@ -1,6 +1,10 @@
 #include "jogo.h"
 
+bool usarCenarioOrig = FALSE;
+
 void executarTelaInicial(void) {
+    usarCenarioOrig = FALSE;
+
     // 1. Mantém todas as paletas pretas enquanto desenha o fundo e o texto
     PAL_setColors(0, palette_black, 64, CPU);
 
@@ -67,7 +71,12 @@ void executarTelaInicial(void) {
             }
         }
 
-        if (joy & BUTTON_START) break;
+        if (joy & BUTTON_START) {
+            if ((joy & (BUTTON_A | BUTTON_B | BUTTON_C)) == (BUTTON_A | BUTTON_B | BUTTON_C)) {
+                usarCenarioOrig = TRUE;
+            }
+            break;
+        }
         SYS_doVBlankProcess();
     }
 
@@ -83,13 +92,11 @@ void executarTelaInicial(void) {
 }
 
 void executarTelaTutorial(void) {
-    VDP_clearPlane(BG_A, TRUE);
-    VDP_clearPlane(BG_B, TRUE);
-    VDP_clearTextArea(0, 0, 40, 28);
+    VDP_clearPlane(BG_A, FALSE);
+    VDP_clearPlane(BG_B, FALSE);
 
-    PAL_setPalette(PAL0, img_final.palette->data, CPU);
-    VDP_setBackgroundColor(0);
-    VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, CPU);
+    PAL_setPalette(PAL0, img_final.palette->data, DMA);
+    VDP_drawImageEx(BG_B, &img_final, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, DMA);
 
     VDP_setTextPalette(PAL0);
     PAL_setColor(15, RGB24_TO_VDPCOLOR(0xFFCC00));
@@ -106,9 +113,6 @@ void executarTelaTutorial(void) {
     }
 
     u16 blinkTimer = 0;
-    bool mostraTexto = TRUE;
-    VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
-
     while (TRUE) {
         u16 joy = JOY_readJoypad(JOY_1);
         if (joy & BUTTON_START) {
@@ -116,14 +120,10 @@ void executarTelaTutorial(void) {
         }
 
         blinkTimer++;
-        if (blinkTimer >= 25) {
-            blinkTimer = 0;
-            mostraTexto = !mostraTexto;
-            if (mostraTexto) {
-                VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
-            } else {
-                VDP_clearText(15, 23, 24);
-            }
+        if ((blinkTimer % 40) < 25) {
+            VDP_drawText("APERTE START PARA JOGAR!", 15, 23);
+        } else {
+            VDP_clearText(15, 23, 24);
         }
 
         SYS_doVBlankProcess();
@@ -132,5 +132,4 @@ void executarTelaTutorial(void) {
     XGM_stopPlayPCM(SOUND_PCM_CH2_MSK);
     VDP_clearPlane(BG_A, TRUE);
     VDP_clearPlane(BG_B, TRUE);
-    VDP_clearTextArea(0, 0, 40, 28);
 }
