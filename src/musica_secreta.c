@@ -47,7 +47,7 @@ static void play_note_16(u8 channel, u16 freq) {
     ym_write(0x28, 0xF0 | channel);
 }
 
-// --- MÚSICA 1: JAZZ FUSION (BOTÃO X) ---
+// --- MÚSICA 1: JAZZ FUSION (BOTÃO X - VOLUME REDUZIDO) ---
 void iniciarMusicaSecretaJazz(void) {
     XGM_stopPlayPCM(SOUND_PCM_CH2);
     Z80_requestBus(TRUE);
@@ -57,20 +57,20 @@ void iniciarMusicaSecretaJazz(void) {
     fm_note_off(2);
     *PSG_PORT = 0xFF;
 
-    // Canal 0: Baixo Slap FM
+    // Canal 0: Baixo Slap FM (carrier 0x48 atenuado de 0x00 para 0x0D)
     ym_write(0xB0, 0x02);
     ym_write(0xB4, 0xC0);
     ym_write(0x30, 0x02); ym_write(0x40, 0x18); ym_write(0x50, 0x1F); ym_write(0x60, 0x0C); ym_write(0x80, 0x0F);
-    ym_write(0x38, 0x01); ym_write(0x48, 0x00); ym_write(0x58, 0x1F); ym_write(0x68, 0x07); ym_write(0x88, 0x0F);
+    ym_write(0x38, 0x01); ym_write(0x48, 0x0D); ym_write(0x58, 0x1F); ym_write(0x68, 0x07); ym_write(0x88, 0x0F);
 
-    // Canais 1 e 2: Piano Elétrico FM
+    // Canais 1 e 2: Piano Elétrico FM (carriers 0x48+ch e 0x4C+ch atenuados para 0x14 e 0x16)
     for (u8 ch = 1; ch <= 2; ch++) {
         ym_write(0xB0 + ch, 0x04);
         ym_write(0xB4 + ch, 0xC0);
         ym_write(0x30 + ch, 0x01); ym_write(0x40 + ch, 0x24); ym_write(0x50 + ch, 0x1A); ym_write(0x60 + ch, 0x05); ym_write(0x80 + ch, 0x08);
-        ym_write(0x38 + ch, 0x01); ym_write(0x48 + ch, 0x08); ym_write(0x58 + ch, 0x1C); ym_write(0x68 + ch, 0x04); ym_write(0x88 + ch, 0x08);
+        ym_write(0x38 + ch, 0x01); ym_write(0x48 + ch, 0x14); ym_write(0x58 + ch, 0x1C); ym_write(0x68 + ch, 0x04); ym_write(0x88 + ch, 0x08);
         ym_write(0x34 + ch, 0x07); ym_write(0x44 + ch, 0x2A); ym_write(0x54 + ch, 0x1F); ym_write(0x64 + ch, 0x0D); ym_write(0x84 + ch, 0x0A);
-        ym_write(0x3C + ch, 0x01); ym_write(0x4C + ch, 0x0A); ym_write(0x5C + ch, 0x1C); ym_write(0x6C + ch, 0x05); ym_write(0x8C + ch, 0x08);
+        ym_write(0x3C + ch, 0x01); ym_write(0x4C + ch, 0x16); ym_write(0x5C + ch, 0x1C); ym_write(0x6C + ch, 0x05); ym_write(0x8C + ch, 0x08);
     }
 
     *PSG_PORT = 0xE4;
@@ -117,7 +117,7 @@ void atualizarMusicaSecretaJazz(void) {
     }
 
     if (stepSecreta % 2 == 0) {
-        *PSG_PORT = 0xF2;
+        *PSG_PORT = 0xF7;
         timerHihat = (stepSecreta == 14) ? 3 : 1;
         timerPasso = 8;
     } else {
