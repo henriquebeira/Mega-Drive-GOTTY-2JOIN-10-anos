@@ -1,13 +1,16 @@
 import os
 from PIL import Image
 import numpy as np
+from gerar_multiplicadores import gerar_sprite_multiplicadores
 
 def alinhar_megadrive(v):
     return int(round(v / 36.0) * 36)
 
 def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=False, modo_toasty=False):
+    if modo_mult:
+        img = gerar_sprite_multiplicadores()
+
     if modo_toasty and img.size != (64, 64):
-        # Mantém proporção original dentro de 64x64 sem borrar as bordas
         img = img.convert("RGBA")
         w, h = img.size
         escala = min(64.0 / w, 64.0 / h)
@@ -38,7 +41,7 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=Fal
     arr[fundo] = [0, 255, 0]
 
     fg = ~fundo
-    if np.any(fg):
+    if np.any(fg) and not modo_mult:
         if modo_pneu:
             lum = 0.299 * arr[fg, 0] + 0.587 * arr[fg, 1] + 0.114 * arr[fg, 2]
             arr[fg, 0] = np.clip(lum * 0.25, 0, 72).astype(np.uint8)
@@ -56,16 +59,7 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=Fal
                         arr[y, x] = [252, 144, 0]
                     else:
                         arr[y, x] = [252, 216, 36]
-        elif modo_mult:
-            # Garante alto contraste: contorno escuro e miolo em amarelo ouro / laranja vibrante
-            lum = 0.299 * arr[fg, 0] + 0.587 * arr[fg, 1] + 0.114 * arr[fg, 2]
-            cores_mult = np.zeros_like(arr[fg])
-            cores_mult[lum < 85] = [36, 36, 36]
-            cores_mult[(lum >= 85) & (lum < 155)] = [252, 144, 0]
-            cores_mult[lum >= 155] = [252, 216, 36]
-            arr[fg] = cores_mult
         elif modo_toasty:
-            # Limpa leves tons amarelados/rosados na camiseta branca e realça o roxo da borda
             rgb = arr[fg].astype(np.float32)
             branco_sujo = (rgb[:, 0] > 210) & (rgb[:, 1] > 210) & (rgb[:, 2] > 205)
             rgb[branco_sujo] = [252, 252, 252]
@@ -79,13 +73,7 @@ def limpar_fundo_e_realcar(img, modo_pneu=False, modo_tiros=False, modo_mult=Fal
             rgb[lum < 50] = np.clip(rgb[lum < 50] * 0.70, 0, 255)
             arr[fg] = rgb.astype(np.uint8)
 
-    if modo_mult:
-        vizinho_fundo = (
-            np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
-            np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
-        )
-        arr[fg & vizinho_fundo] = [36, 36, 36]
-    elif not modo_tiros and not modo_toasty:
+    if not modo_tiros and not modo_toasty and not modo_mult:
         vizinho_fundo = (
             np.roll(fundo, 1, axis=0) | np.roll(fundo, -1, axis=0) |
             np.roll(fundo, 1, axis=1) | np.roll(fundo, -1, axis=1)
