@@ -10,6 +10,8 @@ SPRITE spr_toasty "toasty.png" 8 8 FAST 0
 IMAGE img_titulo "titulo_01.png" FAST
 IMAGE bg_gameplay "bg_gameplay.png" BEST
 IMAGE bg_gameplay2 "bg_gameplay2.png" BEST
+IMAGE bg_gameplay_orig "bg_gameplay_orig.png" BEST
+IMAGE bg_gameplay2_orig "bg_gameplay2_orig.png" BEST
 IMAGE img_final "tela_final.png" BEST
 WAV sfx_tiro "laserShoot.wav" XGM
 WAV sfx_toasty "toastyV3.wav" XGM
