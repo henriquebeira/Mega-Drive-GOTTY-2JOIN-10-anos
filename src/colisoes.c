@@ -129,6 +129,7 @@ void verificarColisoesPlayerETiros(Player* p, Tiro tiros[], Inimigo n64[], Inimi
 
         if (tomouDano) {
             p->timerPiscaDano = 60;
+            XGM_startPlayPCM(SFX_DANO_ID, 14, SOUND_PCM_CH3);
             tocarSomDanoPSG();
             resetarCombo(p);
         }
